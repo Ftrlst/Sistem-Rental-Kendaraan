@@ -72,26 +72,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onSuccess }) => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-            <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-1.5">
-              <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                <ShieldCheck className="w-4 h-4 text-teal-700 shrink-0" aria-hidden="true" />
-                <span>Validasi SIM Ketat</span>
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Otomatis mencocokkan golongan SIM (C untuk Motor, A/B1/B2 untuk Mobil, B1/B2 untuk Bus) dan masa berlaku.
-              </p>
-            </div>
-            <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-1.5">
-              <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                <KeyRound className="w-4 h-4 text-teal-700 shrink-0" aria-hidden="true" />
-                <span>Tanpa Backend · Siap Spreadsheet</span>
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Berjalan langsung di peramban dengan penyimpanan lokal serta sinkronisasi opsional ke Google Spreadsheet.
-              </p>
-            </div>
-          </div>
+          
         </div>
 
         {/* Right Login Form */}
