@@ -3,7 +3,7 @@
 Pemilik: Aulya Deswita (60225014)
 Status : SKELETON (Pertemuan 12) - atribut dan method belum berisi logika.
 """
-from exceptions import LaporanKosongError  # noqa: F401
+from backend.exceptions import LaporanKosongError  # noqa: F401
 
 
 class Laporan:

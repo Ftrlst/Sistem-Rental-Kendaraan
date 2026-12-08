@@ -1,6 +1,6 @@
 """Unit test Kendaraan (Devi). Pertemuan 12: baru smoke test; test lengkap di Pertemuan 13-14."""
 import unittest
-from models import Mobil
+from backend.models import Mobil
 
 
 class TestKendaraan(unittest.TestCase):

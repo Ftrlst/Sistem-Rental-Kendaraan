@@ -3,7 +3,7 @@
 Pemilik: Neysa Alzena (60225043)
 Status : SKELETON (Pertemuan 12) - atribut dan method belum berisi logika.
 """
-from exceptions import PenyewaTidakTerdaftarError, SIMTidakValidError  # noqa: F401
+from backend.exceptions import PenyewaTidakTerdaftarError, SIMTidakValidError  # noqa: F401
 
 
 class Penyewa:

@@ -3,7 +3,7 @@
 Pemilik: Fitriani Lestari (60225030)
 Status : SKELETON (Pertemuan 12) - atribut dan method belum berisi logika.
 """
-from exceptions import (  # noqa: F401
+from backend.exceptions import (  # noqa: F401
     KendaraanSedangDisewaError,
     SIMTidakValidError,
     SewaSudahSelesaiError,

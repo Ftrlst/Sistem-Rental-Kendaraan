@@ -3,7 +3,7 @@
 Pemilik: Devi Augustin Umpriana Syaputri (60225047)
 Status : SKELETON (Pertemuan 12) - atribut dan method belum berisi logika.
 """
-from exceptions import KendaraanSedangDisewaError, TarifTidakValidError  # noqa: F401
+from backend.exceptions import KendaraanSedangDisewaError, TarifTidakValidError  # noqa: F401
 
 
 class Kendaraan:

@@ -1,11 +1,11 @@
-"""Unit test Laporan (Aulya). Pertemuan 12: baru smoke test; test lengkap di Pertemuan 13-14."""
+"""Unit test Penyewa (Neysa). Pertemuan 12: baru smoke test; test lengkap di Pertemuan 13-14."""
 import unittest
-from models import Laporan
+from backend.models import PenyewaMember
 
 
-class TestLaporan(unittest.TestCase):
+class TestPenyewa(unittest.TestCase):
     def setUp(self):
-        self.obj = Laporan()
+        self.obj = PenyewaMember("P001", "Rina", "SIM-001", sim_valid=True)
 
     def test_objek_bisa_dibuat(self):
         self.assertIsNotNone(self.obj)

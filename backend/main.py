@@ -1,7 +1,7 @@
 from datetime import date
 
-from exceptions import RentalError
-from models import Motor, PenyewaReguler, Penyewaan, Laporan
+from backend.exceptions import RentalError
+from backend.models import Motor, PenyewaReguler, Penyewaan, Laporan
 
 
 def main():

@@ -1,7 +1,7 @@
 """Unit test Penyewaan (Fitriani). Pertemuan 12: baru smoke test; test lengkap di Pertemuan 13-14."""
 import unittest
 from datetime import date
-from models import Motor, PenyewaReguler, Penyewaan
+from backend.models import Motor, PenyewaReguler, Penyewaan
 
 
 class TestPenyewaan(unittest.TestCase):
