@@ -1,0 +1,6 @@
+{
+  "name": "DriveNusa — Manajemen Rental Kendaraan",
+  "description": "Aplikasi web progresif (PWA) manajemen armada motor, mobil, dan bus dengan verifikasi SIM, hitung biaya & denda otomatis, serta laporan pendapatan terintegrasi.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
