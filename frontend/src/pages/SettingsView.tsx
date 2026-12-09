@@ -1,22 +1,34 @@
-import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Download, GitBranch, RefreshCw, RotateCcw, Save } from 'lucide-react';
-import type { AuditLog, CategoryCode, VehicleCategory } from '../domain/types';
-import { api, ApiProblemError } from '../api/client';
-import { formatDateTimeWIB } from '../utils/format';
-import { GoogleSheetsCard } from '../components/GoogleSheetsCard';
+import React, { useEffect, useState } from "react";
+import {
+  CheckCircle2,
+  Download,
+  GitBranch,
+  RefreshCw,
+  RotateCcw,
+  Save,
+} from "lucide-react";
+import type { AuditLog, CategoryCode, VehicleCategory } from "../domain/types";
+import { api, ApiProblemError } from "../api/client";
+import { formatDateTimeWIB } from "../utils/format";
+import { GoogleSheetsCard } from "../components/GoogleSheetsCard";
 
-export const SettingsView: React.FC<{ isOnline: boolean; onRefresh?: () => Promise<void> }> = ({
-  isOnline,
-  onRefresh,
-}) => {
+export const SettingsView: React.FC<{
+  isOnline: boolean;
+  onRefresh?: () => Promise<void>;
+}> = ({ isOnline, onRefresh }) => {
   const [categories, setCategories] = useState<VehicleCategory[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
-  const [githubJsonPreview, setGithubJsonPreview] = useState<string | null>(null);
+  const [githubJsonPreview, setGithubJsonPreview] = useState<string | null>(
+    null,
+  );
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const loadData = async () => {
-    const [catRes, logRes] = await Promise.all([api.getCategories(), api.getAuditLogs()]);
+    const [catRes, logRes] = await Promise.all([
+      api.getCategories(),
+      api.getAuditLogs(),
+    ]);
     setCategories(catRes.items);
     setAuditLogs(logRes.items);
   };
@@ -25,7 +37,11 @@ export const SettingsView: React.FC<{ isOnline: boolean; onRefresh?: () => Promi
     void loadData();
   }, []);
 
-  const handleUpdateCat = async (code: CategoryCode, fineMultiplier: number, graceMinutes: number) => {
+  const handleUpdateCat = async (
+    code: CategoryCode,
+    fineMultiplier: number,
+    graceMinutes: number,
+  ) => {
     setBusy(true);
     setStatusMsg(null);
     try {
@@ -34,26 +50,52 @@ export const SettingsView: React.FC<{ isOnline: boolean; onRefresh?: () => Promi
       await onRefresh?.();
       setStatusMsg(`Parameter denda kategori ${code} berhasil diperbarui.`);
     } catch (err) {
-      setStatusMsg(err instanceof ApiProblemError ? err.problem.detail : 'Gagal menyimpan parameter.');
+      setStatusMsg(
+        err instanceof ApiProblemError
+          ? err.problem.detail
+          : "Gagal menyimpan parameter.",
+      );
     } finally {
       setBusy(false);
     }
   };
 
-  const applyPreset = async (mode: 'blueprint' | 'github') => {
+  const applyPreset = async (mode: "blueprint" | "github") => {
     setBusy(true);
     setStatusMsg(null);
     try {
-      if (mode === 'blueprint') {
-        await api.updateCategory('MOTOR', { fineMultiplier: 1.5, graceMinutes: 60 });
-        await api.updateCategory('MOBIL', { fineMultiplier: 2.0, graceMinutes: 180 });
-        await api.updateCategory('BUS', { fineMultiplier: 2.5, graceMinutes: 180 });
-        setStatusMsg('Preset Standar Blueprint DriveNusa (1.5× / 2.0× / 2.5×) diterapkan.');
+      if (mode === "blueprint") {
+        await api.updateCategory("MOTOR", {
+          fineMultiplier: 1.5,
+          graceMinutes: 60,
+        });
+        await api.updateCategory("MOBIL", {
+          fineMultiplier: 2.0,
+          graceMinutes: 180,
+        });
+        await api.updateCategory("BUS", {
+          fineMultiplier: 2.5,
+          graceMinutes: 180,
+        });
+        setStatusMsg(
+          "Preset Standar Blueprint DriveNusa (1.5× / 2.0× / 2.5×) diterapkan.",
+        );
       } else {
-        await api.updateCategory('MOTOR', { fineMultiplier: 0.25, graceMinutes: 0 });
-        await api.updateCategory('MOBIL', { fineMultiplier: 0.25, graceMinutes: 0 });
-        await api.updateCategory('BUS', { fineMultiplier: 0.25, graceMinutes: 0 });
-        setStatusMsg('Preset OOP GitHub Sistem-Rental-Kendaraan (0.25× tarif, toleransi 0 mnt) diterapkan.');
+        await api.updateCategory("MOTOR", {
+          fineMultiplier: 0.25,
+          graceMinutes: 0,
+        });
+        await api.updateCategory("MOBIL", {
+          fineMultiplier: 0.25,
+          graceMinutes: 0,
+        });
+        await api.updateCategory("BUS", {
+          fineMultiplier: 0.25,
+          graceMinutes: 0,
+        });
+        setStatusMsg(
+          "Preset OOP GitHub Sistem-Rental-Kendaraan (0.25× tarif, toleransi 0 mnt) diterapkan.",
+        );
       }
       await loadData();
       await onRefresh?.();
@@ -69,9 +111,11 @@ export const SettingsView: React.FC<{ isOnline: boolean; onRefresh?: () => Promi
 
   const handleDownloadGitHubSnapshot = async () => {
     const snap = await api.getGitHubSnapshot();
-    const blob = new Blob([JSON.stringify(snap, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(snap, null, 2)], {
+      type: "application/json",
+    });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = url;
     a.download = `sistem-rental-kendaraan-sync-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
@@ -85,7 +129,7 @@ export const SettingsView: React.FC<{ isOnline: boolean; onRefresh?: () => Promi
       await api.resetDemoData();
       await loadData();
       await onRefresh?.();
-      setStatusMsg('Data contoh lokal berhasil dikembalikan ke kondisi awal.');
+      setStatusMsg("Data contoh lokal berhasil dikembalikan ke kondisi awal.");
     } finally {
       setBusy(false);
     }
@@ -96,9 +140,12 @@ export const SettingsView: React.FC<{ isOnline: boolean; onRefresh?: () => Promi
       {statusMsg && (
         <div
           role="status"
-          className="p-3.5 rounded-xl bg-teal-50 border border-teal-200 text-xs font-medium text-teal-900 flex items-center gap-2"
+          className="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-medium text-sky-900 flex items-center gap-2"
         >
-          <CheckCircle2 className="w-4 h-4 text-teal-700 shrink-0" aria-hidden="true" />
+          <CheckCircle2
+            className="w-4 h-4 text-sky-700 shrink-0"
+            aria-hidden="true"
+          />
           <span>{statusMsg}</span>
         </div>
       )}
@@ -120,14 +167,15 @@ export const SettingsView: React.FC<{ isOnline: boolean; onRefresh?: () => Promi
               Parameter Denda & Toleransi per Kategori
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Konfigurasi disimpan di penyimpanan lokal dan disalin sebagai snapshot ke transaksi baru.
+              Konfigurasi disimpan di penyimpanan lokal dan disalin sebagai
+              snapshot ke transaksi baru.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               disabled={busy}
-              onClick={() => void applyPreset('blueprint')}
+              onClick={() => void applyPreset("blueprint")}
               className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800 hover:bg-slate-50"
             >
               Preset Blueprint
@@ -135,7 +183,7 @@ export const SettingsView: React.FC<{ isOnline: boolean; onRefresh?: () => Promi
             <button
               type="button"
               disabled={busy}
-              onClick={() => void applyPreset('github')}
+              onClick={() => void applyPreset("github")}
               className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800 hover:bg-slate-50"
             >
               Preset GitHub OOP (0.25×)
@@ -160,11 +208,12 @@ export const SettingsView: React.FC<{ isOnline: boolean; onRefresh?: () => Promi
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-base font-bold text-slate-900 flex items-center gap-2">
-              <GitBranch className="w-4 h-4 text-teal-700" aria-hidden="true" />
+              <GitBranch className="w-4 h-4 text-sky-700" aria-hidden="true" />
               <span>Ekspor Snapshot Data & Reset Demo</span>
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Format DTO siap pakai untuk Kendaraan (Motor/Mobil/Bus), Penyewa (Reguler/Member), Penyewaan, dan Laporan.
+              Format DTO siap pakai untuk Kendaraan (Motor/Mobil/Bus), Penyewa
+              (Reguler/Member), Penyewaan, dan Laporan.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -179,7 +228,7 @@ export const SettingsView: React.FC<{ isOnline: boolean; onRefresh?: () => Promi
             <button
               type="button"
               onClick={() => void handleDownloadGitHubSnapshot()}
-              className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg bg-sky-600 text-white text-xs font-semibold hover:bg-sky-600"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Unduh Snapshot JSON</span>
@@ -197,7 +246,7 @@ export const SettingsView: React.FC<{ isOnline: boolean; onRefresh?: () => Promi
         </div>
 
         {githubJsonPreview && (
-          <pre className="p-4 rounded-xl bg-slate-900 text-slate-100 text-[11px] font-mono-num overflow-x-auto max-h-72">
+          <pre className="p-4 rounded-xl bg-sky-600 text-slate-100 text-[11px] font-mono-num overflow-x-auto max-h-72">
             {githubJsonPreview}
           </pre>
         )}
@@ -212,10 +261,16 @@ export const SettingsView: React.FC<{ isOnline: boolean; onRefresh?: () => Promi
         </div>
         <div className="divide-y divide-slate-100 max-h-80 overflow-y-auto">
           {auditLogs.map((log) => (
-            <div key={log.id} className="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div
+              key={log.id}
+              className="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+            >
               <div>
                 <p className="font-semibold text-slate-900">
-                  <span className="font-mono-num text-teal-800">{log.action}</span> · {log.entity} ({log.entityId})
+                  <span className="font-mono-num text-sky-800">
+                    {log.action}
+                  </span>{" "}
+                  · {log.entity} ({log.entityId})
                 </p>
                 <p className="text-slate-500 mt-0.5">Oleh {log.actorName}</p>
               </div>
@@ -233,7 +288,11 @@ export const SettingsView: React.FC<{ isOnline: boolean; onRefresh?: () => Promi
 const CategoryPolicyCard: React.FC<{
   category: VehicleCategory;
   busy: boolean;
-  onSave: (code: CategoryCode, fineMultiplier: number, graceMinutes: number) => Promise<void>;
+  onSave: (
+    code: CategoryCode,
+    fineMultiplier: number,
+    graceMinutes: number,
+  ) => Promise<void>;
 }> = ({ category, busy, onSave }) => {
   const [mult, setMult] = useState(category.fineMultiplier);
   const [grace, setGrace] = useState(category.graceMinutes);
@@ -246,9 +305,11 @@ const CategoryPolicyCard: React.FC<{
   return (
     <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="font-display text-sm font-bold text-slate-900">{category.name}</h3>
+        <h3 className="font-display text-sm font-bold text-slate-900">
+          {category.name}
+        </h3>
         <span className="text-[11px] font-mono-num text-slate-500">
-          SIM: {category.acceptedLicenseClasses.join(', ')}
+          SIM: {category.acceptedLicenseClasses.join(", ")}
         </span>
       </div>
 
@@ -294,7 +355,7 @@ const CategoryPolicyCard: React.FC<{
         type="button"
         disabled={busy}
         onClick={() => void onSave(category.code, mult, grace)}
-        className="w-full min-h-[38px] rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-40 inline-flex items-center justify-center gap-1.5"
+        className="w-full min-h-[38px] rounded-lg bg-sky-600 text-white text-xs font-semibold hover:bg-sky-600 disabled:opacity-40 inline-flex items-center justify-center gap-1.5"
       >
         <Save className="w-3.5 h-3.5" aria-hidden="true" />
         <span>Simpan {category.name}</span>

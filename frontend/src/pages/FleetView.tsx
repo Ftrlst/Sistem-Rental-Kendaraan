@@ -1,10 +1,10 @@
-import React, { useMemo, useState } from 'react';
-import { AlertCircle, Edit3, Plus, X } from 'lucide-react';
-import type { CategoryCode, StaffUser, VehicleStatus } from '../domain/types';
-import { api, ApiProblemError, type EnrichedVehicle } from '../api/client';
-import { formatRupiah } from '../utils/format';
-import { VehicleIllustration } from '../components/VehicleIcon';
-import { VehicleStatusLabel } from '../components/StatusText';
+import React, { useMemo, useState } from "react";
+import { AlertCircle, Edit3, Plus, X } from "lucide-react";
+import type { CategoryCode, StaffUser, VehicleStatus } from "../domain/types";
+import { api, ApiProblemError, type EnrichedVehicle } from "../api/client";
+import { formatRupiah } from "../utils/format";
+import { VehicleIllustration } from "../components/VehicleIcon";
+import { VehicleStatusLabel } from "../components/StatusText";
 
 interface FleetViewProps {
   user: StaffUser;
@@ -23,37 +23,43 @@ export const FleetView: React.FC<FleetViewProps> = ({
   onRefresh,
   onStartRentalForVehicle,
 }) => {
-  const isAdmin = user.role === 'ADMIN';
-  const canTransact = user.role === 'ADMIN' || user.role === 'CASHIER';
+  const isAdmin = user.role === "ADMIN";
+  const canTransact = user.role === "ADMIN" || user.role === "CASHIER";
 
-  const [categoryFilter, setCategoryFilter] = useState<'ALL' | CategoryCode>('ALL');
-  const [statusFilter, setStatusFilter] = useState<'ALL' | VehicleStatus>('ALL');
-  const [selectedVehicle, setSelectedVehicle] = useState<EnrichedVehicle | null>(null);
+  const [categoryFilter, setCategoryFilter] = useState<"ALL" | CategoryCode>(
+    "ALL",
+  );
+  const [statusFilter, setStatusFilter] = useState<"ALL" | VehicleStatus>(
+    "ALL",
+  );
+  const [selectedVehicle, setSelectedVehicle] =
+    useState<EnrichedVehicle | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
 
   // Add Vehicle form
-  const [plateNumber, setPlateNumber] = useState('');
-  const [categoryCode, setCategoryCode] = useState<CategoryCode>('MOBIL');
-  const [brand, setBrand] = useState('');
-  const [model, setModel] = useState('');
+  const [plateNumber, setPlateNumber] = useState("");
+  const [categoryCode, setCategoryCode] = useState<CategoryCode>("MOBIL");
+  const [brand, setBrand] = useState("");
+  const [model, setModel] = useState("");
   const [year, setYear] = useState(2025);
   const [dailyRate, setDailyRate] = useState(300_000);
   const [odometerKm, setOdometerKm] = useState(0);
   const [seatCapacity, setSeatCapacity] = useState(7);
-  const [notes, setNotes] = useState('');
+  const [notes, setNotes] = useState("");
 
   // Edit Rate/Odometer state
   const [editRate, setEditRate] = useState<number>(0);
   const [editOdo, setEditOdo] = useState<number>(0);
-  const [editNotes, setEditNotes] = useState<string>('');
+  const [editNotes, setEditNotes] = useState<string>("");
   const [actionBusy, setActionBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     const q = globalQuery.trim().toLowerCase();
     return vehicles.filter((v) => {
-      if (categoryFilter !== 'ALL' && v.categoryCode !== categoryFilter) return false;
-      if (statusFilter !== 'ALL' && v.status !== statusFilter) return false;
+      if (categoryFilter !== "ALL" && v.categoryCode !== categoryFilter)
+        return false;
+      if (statusFilter !== "ALL" && v.status !== statusFilter) return false;
       if (
         q &&
         !v.plateNumber.toLowerCase().includes(q) &&
@@ -70,7 +76,7 @@ export const FleetView: React.FC<FleetViewProps> = ({
     setSelectedVehicle(v);
     setEditRate(v.dailyRate);
     setEditOdo(v.odometerKm);
-    setEditNotes(v.notes ?? '');
+    setEditNotes(v.notes ?? "");
     setActionError(null);
   };
 
@@ -87,18 +93,20 @@ export const FleetView: React.FC<FleetViewProps> = ({
         year,
         dailyRate,
         odometerKm,
-        seatCapacity: categoryCode === 'MOTOR' ? undefined : seatCapacity,
+        seatCapacity: categoryCode === "MOTOR" ? undefined : seatCapacity,
         notes: notes || undefined,
       });
       await onRefresh();
       setShowAddModal(false);
-      setPlateNumber('');
-      setBrand('');
-      setModel('');
-      setNotes('');
+      setPlateNumber("");
+      setBrand("");
+      setModel("");
+      setNotes("");
     } catch (err) {
       setActionError(
-        err instanceof ApiProblemError ? err.problem.detail : 'Gagal menambahkan kendaraan.',
+        err instanceof ApiProblemError
+          ? err.problem.detail
+          : "Gagal menambahkan kendaraan.",
       );
     } finally {
       setActionBusy(false);
@@ -120,7 +128,9 @@ export const FleetView: React.FC<FleetViewProps> = ({
       setSelectedVehicle(updated);
     } catch (err) {
       setActionError(
-        err instanceof ApiProblemError ? err.problem.detail : 'Gagal memperbarui data kendaraan.',
+        err instanceof ApiProblemError
+          ? err.problem.detail
+          : "Gagal memperbarui data kendaraan.",
       );
     } finally {
       setActionBusy(false);
@@ -137,7 +147,9 @@ export const FleetView: React.FC<FleetViewProps> = ({
       setSelectedVehicle(updated);
     } catch (err) {
       setActionError(
-        err instanceof ApiProblemError ? err.problem.detail : 'Gagal mengubah status kendaraan.',
+        err instanceof ApiProblemError
+          ? err.problem.detail
+          : "Gagal mengubah status kendaraan.",
       );
     } finally {
       setActionBusy(false);
@@ -149,30 +161,44 @@ export const FleetView: React.FC<FleetViewProps> = ({
       {/* Filter Toolbar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center p-1 bg-slate-200/70 rounded-lg" role="group" aria-label="Filter kategori armada">
-            {(['ALL', 'MOTOR', 'MOBIL', 'BUS'] as const).map((cat) => (
+          <div
+            className="inline-flex items-center p-1 bg-slate-200/70 rounded-lg"
+            role="group"
+            aria-label="Filter kategori armada"
+          >
+            {(["ALL", "MOTOR", "MOBIL", "BUS"] as const).map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setCategoryFilter(cat)}
                 className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
                   categoryFilter === cat
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? "bg-white text-slate-900 shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                {cat === 'ALL' ? 'Semua Jenis' : cat === 'MOTOR' ? 'Motor' : cat === 'MOBIL' ? 'Mobil' : 'Bus'}
+                {cat === "ALL"
+                  ? "Semua Jenis"
+                  : cat === "MOTOR"
+                    ? "Motor"
+                    : cat === "MOBIL"
+                      ? "Mobil"
+                      : "Bus"}
               </button>
             ))}
           </div>
 
-          <div className="inline-flex items-center p-1 bg-slate-200/70 rounded-lg" role="group" aria-label="Filter status armada">
+          <div
+            className="inline-flex items-center p-1 bg-slate-200/70 rounded-lg"
+            role="group"
+            aria-label="Filter status armada"
+          >
             {(
               [
-                { key: 'ALL', label: 'Semua Status' },
-                { key: 'AVAILABLE', label: 'Tersedia' },
-                { key: 'RENTED', label: 'Disewa' },
-                { key: 'MAINTENANCE', label: 'Perawatan' },
+                { key: "ALL", label: "Semua Status" },
+                { key: "AVAILABLE", label: "Tersedia" },
+                { key: "RENTED", label: "Disewa" },
+                { key: "MAINTENANCE", label: "Perawatan" },
               ] as const
             ).map((s) => (
               <button
@@ -181,8 +207,8 @@ export const FleetView: React.FC<FleetViewProps> = ({
                 onClick={() => setStatusFilter(s.key)}
                 className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
                   statusFilter === s.key
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? "bg-white text-slate-900 shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 {s.label}
@@ -199,7 +225,7 @@ export const FleetView: React.FC<FleetViewProps> = ({
               setActionError(null);
               setShowAddModal(true);
             }}
-            className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-40 whitespace-nowrap self-start md:self-auto"
+            className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-lg bg-sky-600 text-white text-xs font-semibold hover:bg-sky-600 disabled:opacity-40 whitespace-nowrap self-start md:self-auto"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             <span>Tambah Kendaraan</span>
@@ -210,7 +236,9 @@ export const FleetView: React.FC<FleetViewProps> = ({
       {/* Fleet Grid */}
       {filtered.length === 0 ? (
         <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-2">
-          <p className="text-sm font-semibold text-slate-800">Tidak ada armada yang cocok</p>
+          <p className="text-sm font-semibold text-slate-800">
+            Tidak ada armada yang cocok
+          </p>
           <p className="text-xs text-slate-500">
             Ubah filter kategori, status, atau kata kunci pencarian plat nomor.
           </p>
@@ -225,7 +253,10 @@ export const FleetView: React.FC<FleetViewProps> = ({
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <VehicleIllustration category={v.categoryCode} className="w-11 h-11 shrink-0" />
+                    <VehicleIllustration
+                      category={v.categoryCode}
+                      className="w-11 h-11 shrink-0"
+                    />
                     <div className="min-w-0">
                       <h3 className="font-display text-base font-bold text-slate-900 truncate">
                         {v.brand} {v.model}
@@ -240,9 +271,9 @@ export const FleetView: React.FC<FleetViewProps> = ({
                 <div className="flex items-center justify-between text-xs text-slate-600 pt-1 border-t border-slate-100">
                   <VehicleStatusLabel status={v.status} />
                   <span className="font-mono-num">
-                    {v.odometerKm.toLocaleString('id-ID')} km
-                    {v.seatCapacity ? ` · ${v.seatCapacity} kursi` : ''}
-                    {v.includesDriver ? ' · +Sopir' : ''}
+                    {v.odometerKm.toLocaleString("id-ID")} km
+                    {v.seatCapacity ? ` · ${v.seatCapacity} kursi` : ""}
+                    {v.includesDriver ? " · +Sopir" : ""}
                   </span>
                 </div>
               </div>
@@ -251,7 +282,10 @@ export const FleetView: React.FC<FleetViewProps> = ({
                 <div>
                   <p className="font-mono-num text-base font-bold text-slate-900">
                     {formatRupiah(v.dailyRate)}
-                    <span className="text-xs font-normal text-slate-500"> /hari</span>
+                    <span className="text-xs font-normal text-slate-500">
+                      {" "}
+                      /hari
+                    </span>
                   </p>
                   <p className="text-[11px] text-slate-500 font-mono-num">
                     Denda {v.fineMultiplier}× · Tol. {v.graceMinutes} mnt
@@ -266,12 +300,12 @@ export const FleetView: React.FC<FleetViewProps> = ({
                   >
                     Detail
                   </button>
-                  {canTransact && v.status === 'AVAILABLE' && (
+                  {canTransact && v.status === "AVAILABLE" && (
                     <button
                       type="button"
                       disabled={!isOnline}
                       onClick={() => onStartRentalForVehicle(v.id)}
-                      className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 disabled:opacity-40"
+                      className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-semibold hover:bg-sky-700 disabled:opacity-40"
                     >
                       Sewa
                     </button>
@@ -286,7 +320,7 @@ export const FleetView: React.FC<FleetViewProps> = ({
       {/* Vehicle Detail Drawer / Modal */}
       {selectedVehicle && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+          className="fixed inset-0 z-50 bg-sky-600/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="vehicle-detail-title"
@@ -294,13 +328,20 @@ export const FleetView: React.FC<FleetViewProps> = ({
           <div className="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl border border-slate-200 max-h-[90vh] overflow-y-auto p-6 space-y-5">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
-                <VehicleIllustration category={selectedVehicle.categoryCode} className="w-12 h-12" />
+                <VehicleIllustration
+                  category={selectedVehicle.categoryCode}
+                  className="w-12 h-12"
+                />
                 <div>
-                  <h2 id="vehicle-detail-title" className="font-display text-lg font-bold text-slate-900">
+                  <h2
+                    id="vehicle-detail-title"
+                    className="font-display text-lg font-bold text-slate-900"
+                  >
                     {selectedVehicle.brand} {selectedVehicle.model}
                   </h2>
                   <p className="text-xs text-slate-500 font-mono-num">
-                    {selectedVehicle.plateNumber} · {selectedVehicle.categoryName} · {selectedVehicle.year}
+                    {selectedVehicle.plateNumber} ·{" "}
+                    {selectedVehicle.categoryName} · {selectedVehicle.year}
                   </p>
                 </div>
               </div>
@@ -315,8 +356,14 @@ export const FleetView: React.FC<FleetViewProps> = ({
             </div>
 
             {actionError && (
-              <div role="alert" className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+              <div
+                role="alert"
+                className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2"
+              >
+                <AlertCircle
+                  className="w-4 h-4 shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
                 <span>{actionError}</span>
               </div>
             )}
@@ -331,7 +378,8 @@ export const FleetView: React.FC<FleetViewProps> = ({
               <div>
                 <p className="text-xs text-slate-500">Kebijakan Denda</p>
                 <p className="mt-1 font-mono-num font-semibold text-slate-900">
-                  {selectedVehicle.fineMultiplier}× tarif · {selectedVehicle.graceMinutes} mnt
+                  {selectedVehicle.fineMultiplier}× tarif ·{" "}
+                  {selectedVehicle.graceMinutes} mnt
                 </p>
               </div>
               <div>
@@ -343,7 +391,7 @@ export const FleetView: React.FC<FleetViewProps> = ({
               <div>
                 <p className="text-xs text-slate-500">Odometer</p>
                 <p className="mt-1 font-mono-num font-semibold text-slate-900">
-                  {selectedVehicle.odometerKm.toLocaleString('id-ID')} km
+                  {selectedVehicle.odometerKm.toLocaleString("id-ID")} km
                 </p>
               </div>
             </div>
@@ -357,20 +405,24 @@ export const FleetView: React.FC<FleetViewProps> = ({
             {isAdmin && (
               <div className="space-y-4 pt-3 border-t border-slate-200">
                 <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
-                  <Edit3 className="w-4 h-4 text-teal-700" aria-hidden="true" />
+                  <Edit3 className="w-4 h-4 text-sky-700" aria-hidden="true" />
                   <span>Kelola Armada (Admin)</span>
                 </h3>
 
-                {selectedVehicle.status === 'RENTED' ? (
+                {selectedVehicle.status === "RENTED" ? (
                   <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3">
-                    Kendaraan sedang disewa. Perubahan tarif atau status dinonaktifkan hingga pengembalian selesai.
+                    Kendaraan sedang disewa. Perubahan tarif atau status
+                    dinonaktifkan hingga pengembalian selesai.
                   </p>
                 ) : (
                   <>
                     <form onSubmit={handleSaveEdit} className="space-y-3">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label htmlFor="edit-rate" className="block text-xs font-medium text-slate-700 mb-1">
+                          <label
+                            htmlFor="edit-rate"
+                            className="block text-xs font-medium text-slate-700 mb-1"
+                          >
                             Tarif Harian (Rp)
                           </label>
                           <input
@@ -379,12 +431,17 @@ export const FleetView: React.FC<FleetViewProps> = ({
                             min={1000}
                             step={1000}
                             value={editRate}
-                            onChange={(e) => setEditRate(Number(e.target.value))}
+                            onChange={(e) =>
+                              setEditRate(Number(e.target.value))
+                            }
                             className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm font-mono-num"
                           />
                         </div>
                         <div>
-                          <label htmlFor="edit-odo" className="block text-xs font-medium text-slate-700 mb-1">
+                          <label
+                            htmlFor="edit-odo"
+                            className="block text-xs font-medium text-slate-700 mb-1"
+                          >
                             Odometer (km)
                           </label>
                           <input
@@ -398,7 +455,10 @@ export const FleetView: React.FC<FleetViewProps> = ({
                         </div>
                       </div>
                       <div>
-                        <label htmlFor="edit-notes" className="block text-xs font-medium text-slate-700 mb-1">
+                        <label
+                          htmlFor="edit-notes"
+                          className="block text-xs font-medium text-slate-700 mb-1"
+                        >
                           Catatan Unit
                         </label>
                         <input
@@ -412,38 +472,40 @@ export const FleetView: React.FC<FleetViewProps> = ({
                       <button
                         type="submit"
                         disabled={actionBusy || !isOnline}
-                        className="w-full min-h-[42px] rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-40"
+                        className="w-full min-h-[42px] rounded-lg bg-sky-600 text-white text-xs font-semibold hover:bg-sky-600 disabled:opacity-40"
                       >
-                        {actionBusy ? 'Menyimpan...' : 'Simpan Perubahan Tarif & Odometer'}
+                        {actionBusy
+                          ? "Menyimpan..."
+                          : "Simpan Perubahan Tarif & Odometer"}
                       </button>
                     </form>
 
                     <div className="flex flex-wrap gap-2 pt-2">
-                      {selectedVehicle.status !== 'AVAILABLE' && (
+                      {selectedVehicle.status !== "AVAILABLE" && (
                         <button
                           type="button"
                           disabled={actionBusy || !isOnline}
-                          onClick={() => void handleStatusChange('AVAILABLE')}
+                          onClick={() => void handleStatusChange("AVAILABLE")}
                           className="min-h-[40px] px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-semibold hover:bg-emerald-100"
                         >
                           Aktifkan (Tersedia)
                         </button>
                       )}
-                      {selectedVehicle.status !== 'MAINTENANCE' && (
+                      {selectedVehicle.status !== "MAINTENANCE" && (
                         <button
                           type="button"
                           disabled={actionBusy || !isOnline}
-                          onClick={() => void handleStatusChange('MAINTENANCE')}
+                          onClick={() => void handleStatusChange("MAINTENANCE")}
                           className="min-h-[40px] px-3 py-1.5 rounded-lg border border-rose-300 bg-rose-50 text-rose-800 text-xs font-semibold hover:bg-rose-100"
                         >
                           Tandai Perawatan
                         </button>
                       )}
-                      {selectedVehicle.status !== 'INACTIVE' && (
+                      {selectedVehicle.status !== "INACTIVE" && (
                         <button
                           type="button"
                           disabled={actionBusy || !isOnline}
-                          onClick={() => void handleStatusChange('INACTIVE')}
+                          onClick={() => void handleStatusChange("INACTIVE")}
                           className="min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200"
                         >
                           Nonaktifkan
@@ -461,14 +523,17 @@ export const FleetView: React.FC<FleetViewProps> = ({
       {/* Add Vehicle Modal */}
       {showAddModal && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+          className="fixed inset-0 z-50 bg-sky-600/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="add-vehicle-title"
         >
           <div className="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-slate-200 max-h-[90vh] overflow-y-auto p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 id="add-vehicle-title" className="font-display text-lg font-bold text-slate-900">
+              <h2
+                id="add-vehicle-title"
+                className="font-display text-lg font-bold text-slate-900"
+              >
                 Tambah Armada Baru
               </h2>
               <button
@@ -482,14 +547,20 @@ export const FleetView: React.FC<FleetViewProps> = ({
             </div>
 
             {actionError && (
-              <div role="alert" className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800">
+              <div
+                role="alert"
+                className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800"
+              >
                 {actionError}
               </div>
             )}
 
             <form onSubmit={handleCreateVehicle} className="space-y-3.5">
               <div>
-                <label htmlFor="new-plat" className="block text-xs font-medium text-slate-700 mb-1">
+                <label
+                  htmlFor="new-plat"
+                  className="block text-xs font-medium text-slate-700 mb-1"
+                >
                   Nomor Plat
                 </label>
                 <input
@@ -504,7 +575,10 @@ export const FleetView: React.FC<FleetViewProps> = ({
               </div>
 
               <div>
-                <label htmlFor="new-cat" className="block text-xs font-medium text-slate-700 mb-1">
+                <label
+                  htmlFor="new-cat"
+                  className="block text-xs font-medium text-slate-700 mb-1"
+                >
                   Jenis Kendaraan
                 </label>
                 <select
@@ -513,12 +587,12 @@ export const FleetView: React.FC<FleetViewProps> = ({
                   onChange={(e) => {
                     const next = e.target.value as CategoryCode;
                     setCategoryCode(next);
-                    if (next === 'MOTOR') setDailyRate(80_000);
-                    if (next === 'MOBIL') {
+                    if (next === "MOTOR") setDailyRate(80_000);
+                    if (next === "MOBIL") {
                       setDailyRate(300_000);
                       setSeatCapacity(7);
                     }
-                    if (next === 'BUS') {
+                    if (next === "BUS") {
                       setDailyRate(1_200_000);
                       setSeatCapacity(45);
                     }
@@ -533,7 +607,10 @@ export const FleetView: React.FC<FleetViewProps> = ({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="new-brand" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label
+                    htmlFor="new-brand"
+                    className="block text-xs font-medium text-slate-700 mb-1"
+                  >
                     Merek
                   </label>
                   <input
@@ -547,7 +624,10 @@ export const FleetView: React.FC<FleetViewProps> = ({
                   />
                 </div>
                 <div>
-                  <label htmlFor="new-model" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label
+                    htmlFor="new-model"
+                    className="block text-xs font-medium text-slate-700 mb-1"
+                  >
                     Model
                   </label>
                   <input
@@ -564,7 +644,10 @@ export const FleetView: React.FC<FleetViewProps> = ({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="new-rate" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label
+                    htmlFor="new-rate"
+                    className="block text-xs font-medium text-slate-700 mb-1"
+                  >
                     Tarif / Hari (Rp)
                   </label>
                   <input
@@ -579,7 +662,10 @@ export const FleetView: React.FC<FleetViewProps> = ({
                   />
                 </div>
                 <div>
-                  <label htmlFor="new-year" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label
+                    htmlFor="new-year"
+                    className="block text-xs font-medium text-slate-700 mb-1"
+                  >
                     Tahun
                   </label>
                   <input
@@ -596,7 +682,10 @@ export const FleetView: React.FC<FleetViewProps> = ({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="new-odo" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label
+                    htmlFor="new-odo"
+                    className="block text-xs font-medium text-slate-700 mb-1"
+                  >
                     Odometer (km)
                   </label>
                   <input
@@ -608,9 +697,12 @@ export const FleetView: React.FC<FleetViewProps> = ({
                     className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm font-mono-num"
                   />
                 </div>
-                {categoryCode !== 'MOTOR' && (
+                {categoryCode !== "MOTOR" && (
                   <div>
-                    <label htmlFor="new-seats" className="block text-xs font-medium text-slate-700 mb-1">
+                    <label
+                      htmlFor="new-seats"
+                      className="block text-xs font-medium text-slate-700 mb-1"
+                    >
                       Kapasitas Kursi
                     </label>
                     <input
@@ -627,7 +719,10 @@ export const FleetView: React.FC<FleetViewProps> = ({
               </div>
 
               <div>
-                <label htmlFor="new-notes" className="block text-xs font-medium text-slate-700 mb-1">
+                <label
+                  htmlFor="new-notes"
+                  className="block text-xs font-medium text-slate-700 mb-1"
+                >
                   Catatan (opsional)
                 </label>
                 <input
@@ -643,9 +738,9 @@ export const FleetView: React.FC<FleetViewProps> = ({
               <button
                 type="submit"
                 disabled={actionBusy}
-                className="w-full min-h-[44px] rounded-lg bg-teal-700 text-white text-sm font-semibold hover:bg-teal-800 disabled:opacity-50"
+                className="w-full min-h-[44px] rounded-lg bg-sky-600 text-white text-sm font-semibold hover:bg-sky-700 disabled:opacity-50"
               >
-                {actionBusy ? 'Menyimpan...' : 'Simpan Armada'}
+                {actionBusy ? "Menyimpan..." : "Simpan Armada"}
               </button>
             </form>
           </div>

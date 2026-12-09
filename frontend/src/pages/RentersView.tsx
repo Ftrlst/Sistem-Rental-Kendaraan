@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState } from "react";
 import {
   AlertCircle,
   Award,
@@ -9,12 +9,24 @@ import {
   UserPlus,
   X,
   XCircle,
-} from 'lucide-react';
-import type { LicenseClass, StaffUser } from '../domain/types';
-import { api, ApiProblemError, type EnrichedRental, type EnrichedRenter } from '../api/client';
-import { formatDateOnly, formatDateTimeWIB, formatRupiah } from '../utils/format';
-import { compressImageFile } from '../utils/imageCompress';
-import { LicenseStatusLabel, RentalStatusLabel } from '../components/StatusText';
+} from "lucide-react";
+import type { LicenseClass, StaffUser } from "../domain/types";
+import {
+  api,
+  ApiProblemError,
+  type EnrichedRental,
+  type EnrichedRenter,
+} from "../api/client";
+import {
+  formatDateOnly,
+  formatDateTimeWIB,
+  formatRupiah,
+} from "../utils/format";
+import { compressImageFile } from "../utils/imageCompress";
+import {
+  LicenseStatusLabel,
+  RentalStatusLabel,
+} from "../components/StatusText";
 
 interface RentersViewProps {
   user: StaffUser;
@@ -39,26 +51,32 @@ export const RentersView: React.FC<RentersViewProps> = ({
   onRefresh,
   onStartRentalForRenter,
 }) => {
-  const canTransact = user.role === 'ADMIN' || user.role === 'CASHIER';
+  const canTransact = user.role === "ADMIN" || user.role === "CASHIER";
 
-  const [typeFilter, setTypeFilter] = useState<'ALL' | 'REGULAR' | 'MEMBER'>('ALL');
-  const [selectedRenterId, setSelectedRenterId] = useState<string | null>(preselectedRenterId ?? null);
+  const [typeFilter, setTypeFilter] = useState<"ALL" | "REGULAR" | "MEMBER">(
+    "ALL",
+  );
+  const [selectedRenterId, setSelectedRenterId] = useState<string | null>(
+    preselectedRenterId ?? null,
+  );
   const [renterHistory, setRenterHistory] = useState<EnrichedRental[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
 
-  const [showRegisterModal, setShowRegisterModal] = useState(Boolean(prefillNik));
-  const [regName, setRegName] = useState('');
-  const [regNik, setRegNik] = useState(prefillNik ?? '');
-  const [regPhone, setRegPhone] = useState('');
-  const [regEmail, setRegEmail] = useState('');
-  const [regAddress, setRegAddress] = useState('');
+  const [showRegisterModal, setShowRegisterModal] = useState(
+    Boolean(prefillNik),
+  );
+  const [regName, setRegName] = useState("");
+  const [regNik, setRegNik] = useState(prefillNik ?? "");
+  const [regPhone, setRegPhone] = useState("");
+  const [regEmail, setRegEmail] = useState("");
+  const [regAddress, setRegAddress] = useState("");
 
   // SIM upload form
-  const [simNumber, setSimNumber] = useState('');
-  const [simClass, setSimClass] = useState<LicenseClass>('A');
-  const [simExpiry, setSimExpiry] = useState('2029-12-31');
+  const [simNumber, setSimNumber] = useState("");
+  const [simClass, setSimClass] = useState<LicenseClass>("A");
+  const [simExpiry, setSimExpiry] = useState("2029-12-31");
   const [simPhoto, setSimPhoto] = useState<string | null>(null);
-  const [rejectReason, setRejectReason] = useState('');
+  const [rejectReason, setRejectReason] = useState("");
   const [showRejectInput, setShowRejectInput] = useState(false);
 
   const [busy, setBusy] = useState(false);
@@ -87,7 +105,7 @@ export const RentersView: React.FC<RentersViewProps> = ({
   const filtered = useMemo(() => {
     const q = globalQuery.trim().toLowerCase();
     return renters.filter((r) => {
-      if (typeFilter !== 'ALL' && r.renterType !== typeFilter) return false;
+      if (typeFilter !== "ALL" && r.renterType !== typeFilter) return false;
       if (
         q &&
         !r.fullName.toLowerCase().includes(q) &&
@@ -105,8 +123,8 @@ export const RentersView: React.FC<RentersViewProps> = ({
     setSelectedRenterId(renterId);
     setErrorMsg(null);
     setShowRejectInput(false);
-    setRejectReason('');
-    setSimNumber('');
+    setRejectReason("");
+    setSimNumber("");
     setSimPhoto(null);
     setHistoryLoading(true);
     try {
@@ -133,14 +151,18 @@ export const RentersView: React.FC<RentersViewProps> = ({
       });
       await onRefresh();
       setShowRegisterModal(false);
-      setRegName('');
-      setRegNik('');
-      setRegPhone('');
-      setRegEmail('');
-      setRegAddress('');
+      setRegName("");
+      setRegNik("");
+      setRegPhone("");
+      setRegEmail("");
+      setRegAddress("");
       await openDetail(created.id);
     } catch (err) {
-      setErrorMsg(err instanceof ApiProblemError ? err.problem.detail : 'Gagal mendaftarkan penyewa.');
+      setErrorMsg(
+        err instanceof ApiProblemError
+          ? err.problem.detail
+          : "Gagal mendaftarkan penyewa.",
+      );
     } finally {
       setBusy(false);
     }
@@ -154,7 +176,11 @@ export const RentersView: React.FC<RentersViewProps> = ({
       await api.upgradeMember(selectedRenter.id);
       await onRefresh();
     } catch (err) {
-      setErrorMsg(err instanceof ApiProblemError ? err.problem.detail : 'Gagal upgrade member.');
+      setErrorMsg(
+        err instanceof ApiProblemError
+          ? err.problem.detail
+          : "Gagal upgrade member.",
+      );
     } finally {
       setBusy(false);
     }
@@ -180,10 +206,14 @@ export const RentersView: React.FC<RentersViewProps> = ({
         photoDataUrl: simPhoto,
       });
       await onRefresh();
-      setSimNumber('');
+      setSimNumber("");
       setSimPhoto(null);
     } catch (err) {
-      setErrorMsg(err instanceof ApiProblemError ? err.problem.detail : 'Gagal mengunggah data SIM.');
+      setErrorMsg(
+        err instanceof ApiProblemError
+          ? err.problem.detail
+          : "Gagal mengunggah data SIM.",
+      );
     } finally {
       setBusy(false);
     }
@@ -196,7 +226,11 @@ export const RentersView: React.FC<RentersViewProps> = ({
       await api.verifyLicense(licenseId);
       await onRefresh();
     } catch (err) {
-      setErrorMsg(err instanceof ApiProblemError ? err.problem.detail : 'Gagal memverifikasi SIM.');
+      setErrorMsg(
+        err instanceof ApiProblemError
+          ? err.problem.detail
+          : "Gagal memverifikasi SIM.",
+      );
     } finally {
       setBusy(false);
     }
@@ -206,12 +240,19 @@ export const RentersView: React.FC<RentersViewProps> = ({
     setBusy(true);
     setErrorMsg(null);
     try {
-      await api.rejectLicense(licenseId, rejectReason || 'Data atau foto SIM tidak sesuai fisik');
+      await api.rejectLicense(
+        licenseId,
+        rejectReason || "Data atau foto SIM tidak sesuai fisik",
+      );
       await onRefresh();
       setShowRejectInput(false);
-      setRejectReason('');
+      setRejectReason("");
     } catch (err) {
-      setErrorMsg(err instanceof ApiProblemError ? err.problem.detail : 'Gagal menolak SIM.');
+      setErrorMsg(
+        err instanceof ApiProblemError
+          ? err.problem.detail
+          : "Gagal menolak SIM.",
+      );
     } finally {
       setBusy(false);
     }
@@ -221,12 +262,16 @@ export const RentersView: React.FC<RentersViewProps> = ({
     <div className="space-y-5">
       {/* Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="inline-flex items-center p-1 bg-slate-200/70 rounded-lg self-start" role="group" aria-label="Filter tipe penyewa">
+        <div
+          className="inline-flex items-center p-1 bg-slate-200/70 rounded-lg self-start"
+          role="group"
+          aria-label="Filter tipe penyewa"
+        >
           {(
             [
-              { key: 'ALL', label: 'Semua Penyewa' },
-              { key: 'MEMBER', label: 'Member (10%)' },
-              { key: 'REGULAR', label: 'Reguler' },
+              { key: "ALL", label: "Semua Penyewa" },
+              { key: "MEMBER", label: "Member (10%)" },
+              { key: "REGULAR", label: "Reguler" },
             ] as const
           ).map((t) => (
             <button
@@ -234,7 +279,9 @@ export const RentersView: React.FC<RentersViewProps> = ({
               type="button"
               onClick={() => setTypeFilter(t.key)}
               className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
-                typeFilter === t.key ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                typeFilter === t.key
+                  ? "bg-white text-slate-900 shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               {t.label}
@@ -250,7 +297,7 @@ export const RentersView: React.FC<RentersViewProps> = ({
               setErrorMsg(null);
               setShowRegisterModal(true);
             }}
-            className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-40 whitespace-nowrap self-start sm:self-auto"
+            className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-lg bg-sky-600 text-white text-xs font-semibold hover:bg-sky-600 disabled:opacity-40 whitespace-nowrap self-start sm:self-auto"
           >
             <UserPlus className="w-4 h-4" aria-hidden="true" />
             <span>Daftarkan Penyewa</span>
@@ -261,16 +308,19 @@ export const RentersView: React.FC<RentersViewProps> = ({
       {/* Renters List */}
       {filtered.length === 0 ? (
         <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-3">
-          <p className="text-sm font-semibold text-slate-800">Penyewa tidak ditemukan</p>
+          <p className="text-sm font-semibold text-slate-800">
+            Penyewa tidak ditemukan
+          </p>
           <p className="text-xs text-slate-500">
-            Coba kata kunci NIK, telepon, atau nama lain — atau daftarkan penyewa baru.
+            Coba kata kunci NIK, telepon, atau nama lain — atau daftarkan
+            penyewa baru.
           </p>
           {canTransact && (
             <button
               type="button"
               disabled={!isOnline}
               onClick={() => setShowRegisterModal(true)}
-              className="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800"
+              className="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-lg bg-sky-600 text-white text-xs font-semibold hover:bg-sky-700"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
               <span>Daftarkan Penyewa Baru</span>
@@ -289,14 +339,22 @@ export const RentersView: React.FC<RentersViewProps> = ({
                   <span className="font-mono-num text-xs font-semibold text-slate-500">
                     {r.renterCode}
                   </span>
-                  <h3 className="text-sm font-bold text-slate-900">{r.fullName}</h3>
-                  <span className="text-slate-300" aria-hidden="true">·</span>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    {r.fullName}
+                  </h3>
+                  <span className="text-slate-300" aria-hidden="true">
+                    ·
+                  </span>
                   <span
                     className={`text-xs font-semibold ${
-                      r.renterType === 'MEMBER' ? 'text-teal-700' : 'text-slate-500'
+                      r.renterType === "MEMBER"
+                        ? "text-sky-700"
+                        : "text-slate-500"
                     }`}
                   >
-                    {r.renterType === 'MEMBER' ? `Member ${r.memberNumber}` : 'Reguler'}
+                    {r.renterType === "MEMBER"
+                      ? `Member ${r.memberNumber}`
+                      : "Reguler"}
                   </span>
                 </div>
 
@@ -311,10 +369,16 @@ export const RentersView: React.FC<RentersViewProps> = ({
                 <div className="pt-0.5">
                   {r.latestLicense ? (
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <LicenseStatusLabel status={r.latestLicense.verificationStatus} />
-                      <span className="text-slate-400" aria-hidden="true">·</span>
+                      <LicenseStatusLabel
+                        status={r.latestLicense.verificationStatus}
+                      />
+                      <span className="text-slate-400" aria-hidden="true">
+                        ·
+                      </span>
                       <span className="font-mono-num text-slate-600">
-                        SIM {r.latestLicense.licenseClass} ({r.latestLicense.licenseNumber}) · exp {r.latestLicense.expiryDate}
+                        SIM {r.latestLicense.licenseClass} (
+                        {r.latestLicense.licenseNumber}) · exp{" "}
+                        {r.latestLicense.expiryDate}
                       </span>
                     </div>
                   ) : (
@@ -334,16 +398,17 @@ export const RentersView: React.FC<RentersViewProps> = ({
                 >
                   Detail & SIM
                 </button>
-                {canTransact && r.latestLicense?.verificationStatus === 'VERIFIED' && (
-                  <button
-                    type="button"
-                    disabled={!isOnline}
-                    onClick={() => onStartRentalForRenter(r.id)}
-                    className="min-h-[40px] px-3.5 py-2 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 disabled:opacity-40 whitespace-nowrap"
-                  >
-                    Buat Sewa
-                  </button>
-                )}
+                {canTransact &&
+                  r.latestLicense?.verificationStatus === "VERIFIED" && (
+                    <button
+                      type="button"
+                      disabled={!isOnline}
+                      onClick={() => onStartRentalForRenter(r.id)}
+                      className="min-h-[40px] px-3.5 py-2 rounded-lg bg-sky-600 text-white text-xs font-semibold hover:bg-sky-700 disabled:opacity-40 whitespace-nowrap"
+                    >
+                      Buat Sewa
+                    </button>
+                  )}
               </div>
             </div>
           ))}
@@ -353,7 +418,7 @@ export const RentersView: React.FC<RentersViewProps> = ({
       {/* Renter Detail & SIM Verification Modal/Drawer */}
       {selectedRenter && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+          className="fixed inset-0 z-50 bg-sky-600/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="renter-detail-title"
@@ -364,13 +429,16 @@ export const RentersView: React.FC<RentersViewProps> = ({
                 <p className="text-xs font-mono-num text-slate-500">
                   {selectedRenter.renterCode} · NIK {selectedRenter.nik}
                 </p>
-                <h2 id="renter-detail-title" className="font-display text-xl font-bold text-slate-900 mt-0.5">
+                <h2
+                  id="renter-detail-title"
+                  className="font-display text-xl font-bold text-slate-900 mt-0.5"
+                >
                   {selectedRenter.fullName}
                 </h2>
                 <p className="text-xs text-slate-600 mt-1">
                   {selectedRenter.phone}
-                  {selectedRenter.email ? ` · ${selectedRenter.email}` : ''}
-                  {selectedRenter.address ? ` · ${selectedRenter.address}` : ''}
+                  {selectedRenter.email ? ` · ${selectedRenter.email}` : ""}
+                  {selectedRenter.address ? ` · ${selectedRenter.address}` : ""}
                 </p>
               </div>
               <button
@@ -384,8 +452,14 @@ export const RentersView: React.FC<RentersViewProps> = ({
             </div>
 
             {errorMsg && (
-              <div role="alert" className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+              <div
+                role="alert"
+                className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2"
+              >
+                <AlertCircle
+                  className="w-4 h-4 shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
                 <span>{errorMsg}</span>
               </div>
             )}
@@ -395,10 +469,14 @@ export const RentersView: React.FC<RentersViewProps> = ({
               <div>
                 <p className="text-xs text-slate-500">Keanggotaan</p>
                 <p className="mt-1 text-sm font-bold text-slate-900">
-                  {selectedRenter.renterType === 'MEMBER' ? 'Member (10%)' : 'Reguler'}
+                  {selectedRenter.renterType === "MEMBER"
+                    ? "Member (10%)"
+                    : "Reguler"}
                 </p>
                 {selectedRenter.memberNumber && (
-                  <p className="text-[11px] font-mono-num text-teal-700">{selectedRenter.memberNumber}</p>
+                  <p className="text-[11px] font-mono-num text-sky-700">
+                    {selectedRenter.memberNumber}
+                  </p>
                 )}
               </div>
               <div>
@@ -421,22 +499,26 @@ export const RentersView: React.FC<RentersViewProps> = ({
               </div>
             </div>
 
-            {canTransact && selectedRenter.renterType === 'REGULAR' && (
-              <div className="flex items-center justify-between gap-3 p-4 rounded-xl border border-teal-200 bg-teal-50/60">
+            {canTransact && selectedRenter.renterType === "REGULAR" && (
+              <div className="flex items-center justify-between gap-3 p-4 rounded-xl border border-sky-200 bg-sky-50/60">
                 <div>
                   <p className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
-                    <Award className="w-4 h-4 text-teal-700" aria-hidden="true" />
+                    <Award
+                      className="w-4 h-4 text-sky-700"
+                      aria-hidden="true"
+                    />
                     <span>Upgrade ke Penyewa Member</span>
                   </p>
                   <p className="text-xs text-slate-600 mt-0.5">
-                    Member otomatis mendapat diskon 10% pada subtotal biaya sewa berikutnya.
+                    Member otomatis mendapat diskon 10% pada subtotal biaya sewa
+                    berikutnya.
                   </p>
                 </div>
                 <button
                   type="button"
                   disabled={busy || !isOnline}
                   onClick={() => void handleUpgradeMember()}
-                  className="min-h-[40px] px-3.5 py-2 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 disabled:opacity-40 whitespace-nowrap shrink-0"
+                  className="min-h-[40px] px-3.5 py-2 rounded-lg bg-sky-600 text-white text-xs font-semibold hover:bg-sky-700 disabled:opacity-40 whitespace-nowrap shrink-0"
                 >
                   Jadikan Member
                 </button>
@@ -453,17 +535,23 @@ export const RentersView: React.FC<RentersViewProps> = ({
                 <div className="p-4 rounded-xl border border-slate-200 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <LicenseStatusLabel status={selectedRenter.latestLicense.verificationStatus} />
+                      <LicenseStatusLabel
+                        status={selectedRenter.latestLicense.verificationStatus}
+                      />
                       <p className="mt-1 font-mono-num text-sm font-semibold text-slate-900">
-                        No. {selectedRenter.latestLicense.licenseNumber} · Golongan{' '}
-                        {selectedRenter.latestLicense.licenseClass}
+                        No. {selectedRenter.latestLicense.licenseNumber} ·
+                        Golongan {selectedRenter.latestLicense.licenseClass}
                       </p>
                       <p className="text-xs text-slate-500 mt-0.5">
-                        Berlaku s.d. {formatDateOnly(selectedRenter.latestLicense.expiryDate)}
+                        Berlaku s.d.{" "}
+                        {formatDateOnly(
+                          selectedRenter.latestLicense.expiryDate,
+                        )}
                       </p>
                       {selectedRenter.latestLicense.rejectionReason && (
                         <p className="text-xs text-rose-700 mt-1">
-                          Alasan penolakan: {selectedRenter.latestLicense.rejectionReason}
+                          Alasan penolakan:{" "}
+                          {selectedRenter.latestLicense.rejectionReason}
                         </p>
                       )}
                     </div>
@@ -478,60 +566,81 @@ export const RentersView: React.FC<RentersViewProps> = ({
                     )}
                   </div>
 
-                  {canTransact && selectedRenter.latestLicense.verificationStatus !== 'VERIFIED' && (
-                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
-                      <button
-                        type="button"
-                        disabled={busy || !isOnline}
-                        onClick={() => void handleVerifySim(selectedRenter.latestLicense!.id)}
-                        className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 disabled:opacity-40"
-                      >
-                        <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                        <span>Verifikasi SIM</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        disabled={busy || !isOnline}
-                        onClick={() => setShowRejectInput((v) => !v)}
-                        className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg border border-rose-300 text-rose-700 text-xs font-semibold hover:bg-rose-50"
-                      >
-                        <XCircle className="w-4 h-4" aria-hidden="true" />
-                        <span>Tolak SIM</span>
-                      </button>
-
-                      {showRejectInput && (
-                        <div className="w-full flex gap-2 mt-2">
-                          <input
-                            type="text"
-                            value={rejectReason}
-                            onChange={(e) => setRejectReason(e.target.value)}
-                            placeholder="Alasan penolakan SIM..."
-                            className="flex-1 h-10 px-3 rounded-lg border border-slate-300 text-xs"
+                  {canTransact &&
+                    selectedRenter.latestLicense.verificationStatus !==
+                      "VERIFIED" && (
+                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+                        <button
+                          type="button"
+                          disabled={busy || !isOnline}
+                          onClick={() =>
+                            void handleVerifySim(
+                              selectedRenter.latestLicense!.id,
+                            )
+                          }
+                          className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 disabled:opacity-40"
+                        >
+                          <CheckCircle2
+                            className="w-4 h-4"
+                            aria-hidden="true"
                           />
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => void handleRejectSim(selectedRenter.latestLicense!.id)}
-                            className="min-h-[40px] px-3 rounded-lg bg-rose-700 text-white text-xs font-semibold"
-                          >
-                            Kirim Tolak
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  )}
+                          <span>Verifikasi SIM</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={busy || !isOnline}
+                          onClick={() => setShowRejectInput((v) => !v)}
+                          className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg border border-rose-300 text-rose-700 text-xs font-semibold hover:bg-rose-50"
+                        >
+                          <XCircle className="w-4 h-4" aria-hidden="true" />
+                          <span>Tolak SIM</span>
+                        </button>
+
+                        {showRejectInput && (
+                          <div className="w-full flex gap-2 mt-2">
+                            <input
+                              type="text"
+                              value={rejectReason}
+                              onChange={(e) => setRejectReason(e.target.value)}
+                              placeholder="Alasan penolakan SIM..."
+                              className="flex-1 h-10 px-3 rounded-lg border border-slate-300 text-xs"
+                            />
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() =>
+                                void handleRejectSim(
+                                  selectedRenter.latestLicense!.id,
+                                )
+                              }
+                              className="min-h-[40px] px-3 rounded-lg bg-rose-700 text-white text-xs font-semibold"
+                            >
+                              Kirim Tolak
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
                 </div>
               )}
 
               {canTransact && (
-                <form onSubmit={handleUploadSim} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                <form
+                  onSubmit={handleUploadSim}
+                  className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3"
+                >
                   <p className="text-xs font-semibold text-slate-800">
-                    {selectedRenter.latestLicense ? 'Perbarui / Unggah SIM Baru' : 'Unggah Data SIM Penyewa'}
+                    {selectedRenter.latestLicense
+                      ? "Perbarui / Unggah SIM Baru"
+                      : "Unggah Data SIM Penyewa"}
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label htmlFor="sim-num" className="block text-xs font-medium text-slate-700 mb-1">
+                      <label
+                        htmlFor="sim-num"
+                        className="block text-xs font-medium text-slate-700 mb-1"
+                      >
                         Nomor SIM
                       </label>
                       <input
@@ -545,13 +654,18 @@ export const RentersView: React.FC<RentersViewProps> = ({
                       />
                     </div>
                     <div>
-                      <label htmlFor="sim-class" className="block text-xs font-medium text-slate-700 mb-1">
+                      <label
+                        htmlFor="sim-class"
+                        className="block text-xs font-medium text-slate-700 mb-1"
+                      >
                         Golongan SIM
                       </label>
                       <select
                         id="sim-class"
                         value={simClass}
-                        onChange={(e) => setSimClass(e.target.value as LicenseClass)}
+                        onChange={(e) =>
+                          setSimClass(e.target.value as LicenseClass)
+                        }
                         className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm"
                       >
                         <option value="C">C (Motor)</option>
@@ -561,7 +675,10 @@ export const RentersView: React.FC<RentersViewProps> = ({
                       </select>
                     </div>
                     <div>
-                      <label htmlFor="sim-exp" className="block text-xs font-medium text-slate-700 mb-1">
+                      <label
+                        htmlFor="sim-exp"
+                        className="block text-xs font-medium text-slate-700 mb-1"
+                      >
                         Kedaluwarsa
                       </label>
                       <input
@@ -577,8 +694,15 @@ export const RentersView: React.FC<RentersViewProps> = ({
 
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <label className="inline-flex items-center gap-2 min-h-[40px] px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">
-                      <Camera className="w-4 h-4 text-teal-700" aria-hidden="true" />
-                      <span>{simPhoto ? 'Foto SIM terkompresi (Ganti)' : 'Foto Fisik SIM (Kamera)'}</span>
+                      <Camera
+                        className="w-4 h-4 text-sky-700"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        {simPhoto
+                          ? "Foto SIM terkompresi (Ganti)"
+                          : "Foto Fisik SIM (Kamera)"}
+                      </span>
                       <input
                         type="file"
                         accept="image/*"
@@ -591,9 +715,9 @@ export const RentersView: React.FC<RentersViewProps> = ({
                     <button
                       type="submit"
                       disabled={busy || !isOnline}
-                      className="min-h-[40px] px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-40"
+                      className="min-h-[40px] px-4 py-2 rounded-lg bg-sky-600 text-white text-xs font-semibold hover:bg-sky-600 disabled:opacity-40"
                     >
-                      {busy ? 'Mengunggah...' : 'Simpan Data SIM'}
+                      {busy ? "Mengunggah..." : "Simpan Data SIM"}
                     </button>
                   </div>
                 </form>
@@ -608,23 +732,35 @@ export const RentersView: React.FC<RentersViewProps> = ({
               {historyLoading ? (
                 <p className="text-xs text-slate-500">Memuat riwayat sewa...</p>
               ) : renterHistory.length === 0 ? (
-                <p className="text-xs text-slate-500">Penyewa ini belum memiliki riwayat transaksi.</p>
+                <p className="text-xs text-slate-500">
+                  Penyewa ini belum memiliki riwayat transaksi.
+                </p>
               ) : (
                 <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
                   {renterHistory.map((h) => (
-                    <div key={h.id} className="p-3.5 flex items-center justify-between gap-3 text-xs">
+                    <div
+                      key={h.id}
+                      className="p-3.5 flex items-center justify-between gap-3 text-xs"
+                    >
                       <div className="space-y-0.5 min-w-0">
                         <p className="font-semibold text-slate-900 truncate">
-                          <span className="font-mono-num">{h.rentalCode}</span> ·{' '}
-                          {h.vehicle?.brand} {h.vehicle?.model} ({h.vehicle?.plateNumber})
+                          <span className="font-mono-num">{h.rentalCode}</span>{" "}
+                          · {h.vehicle?.brand} {h.vehicle?.model} (
+                          {h.vehicle?.plateNumber})
                         </p>
-                        <p className="text-slate-500">{formatDateTimeWIB(h.startAt)}</p>
+                        <p className="text-slate-500">
+                          {formatDateTimeWIB(h.startAt)}
+                        </p>
                         <RentalStatusLabel status={h.status} />
                       </div>
                       <div className="text-right font-mono-num shrink-0">
-                        <p className="font-bold text-slate-900">{formatRupiah(h.totalAmount)}</p>
+                        <p className="font-bold text-slate-900">
+                          {formatRupiah(h.totalAmount)}
+                        </p>
                         {h.fineAmount > 0 && (
-                          <p className="text-rose-700">Denda {formatRupiah(h.fineAmount)}</p>
+                          <p className="text-rose-700">
+                            Denda {formatRupiah(h.fineAmount)}
+                          </p>
                         )}
                       </div>
                     </div>
@@ -639,14 +775,17 @@ export const RentersView: React.FC<RentersViewProps> = ({
       {/* Register Renter Modal */}
       {showRegisterModal && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+          className="fixed inset-0 z-50 bg-sky-600/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="reg-renter-title"
         >
           <div className="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-slate-200 max-h-[90vh] overflow-y-auto p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 id="reg-renter-title" className="font-display text-lg font-bold text-slate-900">
+              <h2
+                id="reg-renter-title"
+                className="font-display text-lg font-bold text-slate-900"
+              >
                 Daftarkan Penyewa Baru
               </h2>
               <button
@@ -660,14 +799,20 @@ export const RentersView: React.FC<RentersViewProps> = ({
             </div>
 
             {errorMsg && (
-              <div role="alert" className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800">
+              <div
+                role="alert"
+                className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800"
+              >
                 {errorMsg}
               </div>
             )}
 
             <form onSubmit={handleRegister} className="space-y-3.5">
               <div>
-                <label htmlFor="reg-name" className="block text-xs font-medium text-slate-700 mb-1">
+                <label
+                  htmlFor="reg-name"
+                  className="block text-xs font-medium text-slate-700 mb-1"
+                >
                   Nama Lengkap (sesuai KTP)
                 </label>
                 <input
@@ -682,7 +827,10 @@ export const RentersView: React.FC<RentersViewProps> = ({
               </div>
 
               <div>
-                <label htmlFor="reg-nik" className="block text-xs font-medium text-slate-700 mb-1">
+                <label
+                  htmlFor="reg-nik"
+                  className="block text-xs font-medium text-slate-700 mb-1"
+                >
                   NIK (16 digit)
                 </label>
                 <input
@@ -692,14 +840,17 @@ export const RentersView: React.FC<RentersViewProps> = ({
                   pattern="\d{16}"
                   maxLength={16}
                   value={regNik}
-                  onChange={(e) => setRegNik(e.target.value.replace(/\D/g, ''))}
+                  onChange={(e) => setRegNik(e.target.value.replace(/\D/g, ""))}
                   placeholder="3404011205950001"
                   className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm font-mono-num"
                 />
               </div>
 
               <div>
-                <label htmlFor="reg-phone" className="block text-xs font-medium text-slate-700 mb-1">
+                <label
+                  htmlFor="reg-phone"
+                  className="block text-xs font-medium text-slate-700 mb-1"
+                >
                   Nomor Telepon / WhatsApp
                 </label>
                 <input
@@ -714,7 +865,10 @@ export const RentersView: React.FC<RentersViewProps> = ({
               </div>
 
               <div>
-                <label htmlFor="reg-email" className="block text-xs font-medium text-slate-700 mb-1">
+                <label
+                  htmlFor="reg-email"
+                  className="block text-xs font-medium text-slate-700 mb-1"
+                >
                   Email (opsional)
                 </label>
                 <input
@@ -728,7 +882,10 @@ export const RentersView: React.FC<RentersViewProps> = ({
               </div>
 
               <div>
-                <label htmlFor="reg-addr" className="block text-xs font-medium text-slate-700 mb-1">
+                <label
+                  htmlFor="reg-addr"
+                  className="block text-xs font-medium text-slate-700 mb-1"
+                >
                   Alamat Domisili
                 </label>
                 <input
@@ -744,9 +901,9 @@ export const RentersView: React.FC<RentersViewProps> = ({
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full min-h-[44px] rounded-lg bg-teal-700 text-white text-sm font-semibold hover:bg-teal-800 disabled:opacity-50"
+                className="w-full min-h-[44px] rounded-lg bg-sky-600 text-white text-sm font-semibold hover:bg-sky-700 disabled:opacity-50"
               >
-                {busy ? 'Mendaftarkan...' : 'Simpan Penyewa Baru'}
+                {busy ? "Mendaftarkan..." : "Simpan Penyewa Baru"}
               </button>
             </form>
           </div>

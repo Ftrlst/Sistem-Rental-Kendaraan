@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 import {
   BarChart3,
   Car,
@@ -11,11 +11,17 @@ import {
   Settings,
   Users,
   WifiOff,
-} from 'lucide-react';
-import type { StaffUser } from '../domain/types';
-import { PWAInstallButton } from './PWAInstallButton';
+} from "lucide-react";
+import type { StaffUser } from "../domain/types";
+import { PWAInstallButton } from "./PWAInstallButton";
 
-export type NavTab = 'dashboard' | 'fleet' | 'rentals' | 'renters' | 'reports' | 'settings';
+export type NavTab =
+  | "dashboard"
+  | "fleet"
+  | "rentals"
+  | "renters"
+  | "reports"
+  | "settings";
 
 interface AppShellProps {
   user: StaffUser;
@@ -32,19 +38,19 @@ interface AppShellProps {
   children: React.ReactNode;
 }
 
-const ROLE_LABEL: Record<StaffUser['role'], string> = {
-  ADMIN: 'Admin Sistem',
-  CASHIER: 'Staf Kasir',
-  MANAGER: 'Manajer',
+const ROLE_LABEL: Record<StaffUser["role"], string> = {
+  ADMIN: "Admin Sistem",
+  CASHIER: "Staf Kasir",
+  MANAGER: "Manajer",
 };
 
 const TAB_TITLES: Record<NavTab, string> = {
-  dashboard: 'Dasbor Operasional',
-  fleet: 'Daftar Armada',
-  rentals: 'Penyewaan & Pengembalian',
-  renters: 'Penyewa & Verifikasi SIM',
-  reports: 'Laporan Pendapatan',
-  settings: 'Pengaturan & Sinkronisasi',
+  dashboard: "Dasbor Operasional",
+  fleet: "Daftar Armada",
+  rentals: "Penyewaan & Pengembalian",
+  renters: "Penyewa & Verifikasi SIM",
+  reports: "Laporan Pendapatan",
+  settings: "Pengaturan & Sinkronisasi",
 };
 
 export const AppShell: React.FC<AppShellProps> = ({
@@ -61,47 +67,66 @@ export const AppShell: React.FC<AppShellProps> = ({
   onApplyUpdate,
   children,
 }) => {
-  const canTransact = user.role === 'ADMIN' || user.role === 'CASHIER';
-  const canViewReports = user.role === 'ADMIN' || user.role === 'MANAGER';
-  const isAdmin = user.role === 'ADMIN';
+  const canTransact = user.role === "ADMIN" || user.role === "CASHIER";
+  const canViewReports = user.role === "ADMIN" || user.role === "MANAGER";
+  const isAdmin = user.role === "ADMIN";
 
-  const navItems: Array<{ id: NavTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-    { id: 'dashboard', label: 'Dasbor', icon: LayoutDashboard },
-    { id: 'fleet', label: 'Armada', icon: Car },
-    { id: 'rentals', label: 'Sewa', icon: ClipboardList },
-    { id: 'renters', label: 'Penyewa', icon: Users },
-    ...(canViewReports ? [{ id: 'reports' as NavTab, label: 'Laporan', icon: BarChart3 }] : []),
-    ...(isAdmin ? [{ id: 'settings' as NavTab, label: 'Pengaturan', icon: Settings }] : []),
+  const navItems: Array<{
+    id: NavTab;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }> = [
+    { id: "dashboard", label: "Dasbor", icon: LayoutDashboard },
+    { id: "fleet", label: "Armada", icon: Car },
+    { id: "rentals", label: "Sewa", icon: ClipboardList },
+    { id: "renters", label: "Penyewa", icon: Users },
+    ...(canViewReports
+      ? [{ id: "reports" as NavTab, label: "Laporan", icon: BarChart3 }]
+      : []),
+    ...(isAdmin
+      ? [{ id: "settings" as NavTab, label: "Pengaturan", icon: Settings }]
+      : []),
   ];
 
   // Mobile bottom navigation strictly 4 core destinations per Blueprint §5 ("Armada, Sewa, Penyewa, Laporan/Dasbor")
-  const mobileNavItems: Array<{ id: NavTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-    { id: 'fleet', label: 'Armada', icon: Car },
-    { id: 'rentals', label: 'Sewa', icon: ClipboardList },
-    { id: 'renters', label: 'Penyewa', icon: Users },
+  const mobileNavItems: Array<{
+    id: NavTab;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }> = [
+    { id: "fleet", label: "Armada", icon: Car },
+    { id: "rentals", label: "Sewa", icon: ClipboardList },
+    { id: "renters", label: "Penyewa", icon: Users },
     canViewReports
-      ? { id: 'reports', label: 'Laporan', icon: BarChart3 }
-      : { id: 'dashboard', label: 'Dasbor', icon: LayoutDashboard },
+      ? { id: "reports", label: "Laporan", icon: BarChart3 }
+      : { id: "dashboard", label: "Dasbor", icon: LayoutDashboard },
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex">
+    <div className="min-h-screen bg-[#F0F7FF] text-slate-900 flex">
       {/* Desktop Left Sidebar (256px) */}
       <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-slate-200 z-30">
         <div className="h-16 px-6 flex items-center border-b border-slate-200">
           <button
             type="button"
-            onClick={() => onSelectTab('dashboard')}
+            onClick={() => onSelectTab("dashboard")}
             className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0"
           >
-            <img src="/icon.svg" alt="" className="w-7 h-7 rounded-md shrink-0" />
+            <img
+              src="/icon.svg"
+              alt=""
+              className="w-7 h-7 rounded-md shrink-0"
+            />
             <span className="font-display text-lg font-bold tracking-tight text-slate-900">
               DriveNusa
             </span>
           </button>
         </div>
 
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto" aria-label="Navigasi utama">
+        <nav
+          className="flex-1 px-3 py-4 space-y-1 overflow-y-auto"
+          aria-label="Navigasi utama"
+        >
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -112,12 +137,12 @@ export const AppShell: React.FC<AppShellProps> = ({
                 onClick={() => onSelectTab(item.id)}
                 className={`w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                   isActive
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    ? "bg-sky-600 text-white"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 }`}
               >
                 <Icon
-                  className={`w-4 h-4 shrink-0 ${isActive ? 'text-teal-400' : 'text-slate-500'}`}
+                  className={`w-4 h-4 shrink-0 ${isActive ? "text-sky-400" : "text-slate-500"}`}
                 />
                 <span>{item.label}</span>
               </button>
@@ -127,7 +152,9 @@ export const AppShell: React.FC<AppShellProps> = ({
 
         <div className="p-4 border-t border-slate-200 space-y-3">
           <div className="px-2">
-            <p className="text-sm font-semibold text-slate-900 truncate">{user.fullName}</p>
+            <p className="text-sm font-semibold text-slate-900 truncate">
+              {user.fullName}
+            </p>
             <p className="text-xs text-slate-500 mt-0.5">
               {ROLE_LABEL[user.role]} · @{user.username}
             </p>
@@ -150,7 +177,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
-              onClick={() => onSelectTab('dashboard')}
+              onClick={() => onSelectTab("dashboard")}
               className="lg:hidden flex items-center gap-2 shrink-0"
               aria-label="Ke Dasbor"
             >
@@ -173,7 +200,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               onChange={(e) => onGlobalQueryChange(e.target.value)}
               placeholder="Cari plat nomor, NIK, atau kode sewa..."
               aria-label="Pencarian cepat plat, NIK, atau kode sewa"
-              className="w-full h-10 pl-9 pr-3 rounded-lg border border-slate-200 bg-slate-50 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-teal-700"
+              className="w-full h-10 pl-9 pr-3 rounded-lg border border-slate-200 bg-slate-50 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-sky-700"
             />
           </div>
 
@@ -184,8 +211,12 @@ export const AppShell: React.FC<AppShellProps> = ({
                 type="button"
                 onClick={onNewRental}
                 disabled={!isOnline}
-                title={!isOnline ? 'Transaksi sewa baru dinonaktifkan saat offline' : undefined}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[40px] lg:min-h-[42px] px-3.5 lg:px-4 py-2 rounded-lg bg-teal-700 text-white text-xs lg:text-sm font-semibold hover:bg-teal-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0"
+                title={
+                  !isOnline
+                    ? "Transaksi sewa baru dinonaktifkan saat offline"
+                    : undefined
+                }
+                className="inline-flex items-center justify-center gap-1.5 min-h-[40px] lg:min-h-[42px] px-3.5 lg:px-4 py-2 rounded-lg bg-sky-600 text-white text-xs lg:text-sm font-semibold hover:bg-sky-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0"
               >
                 <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Sewa Baru</span>
@@ -209,13 +240,20 @@ export const AppShell: React.FC<AppShellProps> = ({
             className="bg-amber-50 border-b border-amber-200 px-4 lg:px-8 py-2.5 flex items-center justify-between gap-3 text-xs font-medium text-amber-900"
           >
             <div className="flex items-center gap-2">
-              <WifiOff className="w-4 h-4 text-amber-700 shrink-0" aria-hidden="true" />
+              <WifiOff
+                className="w-4 h-4 text-amber-700 shrink-0"
+                aria-hidden="true"
+              />
               <span>
-                Koneksi terputus (Mode Offline) — Data baca memakai cache. Transaksi sewa & pengembalian dinonaktifkan demi mencegah sewa ganda.
+                Koneksi terputus (Mode Offline) — Data baca memakai cache.
+                Transaksi sewa & pengembalian dinonaktifkan demi mencegah sewa
+                ganda.
               </span>
             </div>
             {pendingDraftCount > 0 && (
-              <span className="font-mono-num shrink-0">{pendingDraftCount} draf antre</span>
+              <span className="font-mono-num shrink-0">
+                {pendingDraftCount} draf antre
+              </span>
             )}
           </div>
         )}
@@ -223,13 +261,13 @@ export const AppShell: React.FC<AppShellProps> = ({
         {needRefresh && (
           <div
             role="alert"
-            className="bg-slate-900 text-white px-4 lg:px-8 py-2.5 flex items-center justify-between gap-4 text-xs"
+            className="bg-sky-600 text-white px-4 lg:px-8 py-2.5 flex items-center justify-between gap-4 text-xs"
           >
             <span>Versi baru aplikasi DriveNusa sudah siap diterapkan.</span>
             <button
               type="button"
               onClick={onApplyUpdate}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-teal-600 hover:bg-teal-500 font-semibold whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-sky-600 hover:bg-sky-500 font-semibold whitespace-nowrap shrink-0"
             >
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Muat Ulang</span>
@@ -250,18 +288,18 @@ export const AppShell: React.FC<AppShellProps> = ({
               onChange={(e) => onGlobalQueryChange(e.target.value)}
               placeholder="Cari plat, NIK, kode sewa..."
               aria-label="Pencarian cepat"
-              className="w-full h-11 pl-9 pr-3 rounded-lg border border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-700"
+              className="w-full h-11 pl-9 pr-3 rounded-lg border border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-sky-700"
             />
           </div>
           {isAdmin && (
             <button
               type="button"
-              onClick={() => onSelectTab('settings')}
+              onClick={() => onSelectTab("settings")}
               aria-label="Pengaturan & Sinkronisasi"
               className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg border ${
-                activeTab === 'settings'
-                  ? 'bg-slate-900 text-white border-slate-900'
-                  : 'bg-white text-slate-700 border-slate-200'
+                activeTab === "settings"
+                  ? "bg-sky-600 text-white border-slate-900"
+                  : "bg-white text-slate-700 border-slate-200"
               }`}
             >
               <Settings className="w-4 h-4" />
@@ -289,7 +327,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               type="button"
               onClick={() => onSelectTab(item.id)}
               className={`min-h-[44px] flex flex-col items-center justify-center gap-1 transition-colors ${
-                isActive ? 'text-teal-700 font-semibold' : 'text-slate-500'
+                isActive ? "text-sky-700 font-semibold" : "text-slate-500"
               }`}
             >
               <Icon className="w-5 h-5" aria-hidden="true" />

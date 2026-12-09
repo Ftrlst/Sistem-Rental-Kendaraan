@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -8,8 +8,8 @@ import {
   ShieldAlert,
   UserPlus,
   X,
-} from 'lucide-react';
-import type { ProblemDetails, StaffUser } from '../domain/types';
+} from "lucide-react";
+import type { ProblemDetails, StaffUser } from "../domain/types";
 import {
   api,
   ApiProblemError,
@@ -18,19 +18,26 @@ import {
   type EnrichedVehicle,
   type QuoteResponse,
   type ReturnPreviewResponse,
-} from '../api/client';
-import { formatDateTimeWIB, formatOverdueDuration, formatRupiah } from '../utils/format';
-import { REQUIRED_CLASSES } from '../domain/licensePolicy';
-import { LicenseStatusLabel, RentalStatusLabel } from '../components/StatusText';
-import { VehicleIllustration } from '../components/VehicleIcon';
+} from "../api/client";
+import {
+  formatDateTimeWIB,
+  formatOverdueDuration,
+  formatRupiah,
+} from "../utils/format";
+import { REQUIRED_CLASSES } from "../domain/licensePolicy";
+import {
+  LicenseStatusLabel,
+  RentalStatusLabel,
+} from "../components/StatusText";
+import { VehicleIllustration } from "../components/VehicleIcon";
 
 function pickCompatibleVehicleId(
   renter: EnrichedRenter | undefined,
   vehicles: EnrichedVehicle[],
 ): string {
-  const available = vehicles.filter((v) => v.status === 'AVAILABLE');
+  const available = vehicles.filter((v) => v.status === "AVAILABLE");
   const licenseClass =
-    renter?.latestLicense?.verificationStatus === 'VERIFIED'
+    renter?.latestLicense?.verificationStatus === "VERIFIED"
       ? renter.latestLicense.licenseClass
       : undefined;
   if (licenseClass) {
@@ -39,7 +46,7 @@ function pickCompatibleVehicleId(
     );
     if (compatible) return compatible.id;
   }
-  return available[0]?.id ?? vehicles[0]?.id ?? '';
+  return available[0]?.id ?? vehicles[0]?.id ?? "";
 }
 
 interface RentalsViewProps {
@@ -49,7 +56,7 @@ interface RentalsViewProps {
   renters: EnrichedRenter[];
   globalQuery: string;
   isOnline: boolean;
-  initialMode: 'list' | 'new';
+  initialMode: "list" | "new";
   preselectedVehicleId: string | null;
   preselectedRenterId: string | null;
   returnModalRental: EnrichedRental | null;
@@ -79,57 +86,77 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
   onJumpToVerifyRenter,
   onClearPreselects,
 }) => {
-  const canTransact = user.role === 'ADMIN' || user.role === 'CASHIER';
+  const canTransact = user.role === "ADMIN" || user.role === "CASHIER";
   const nowMs = Date.now();
 
   const defaultRenter =
-    (preselectedRenterId ? renters.find((r) => r.id === preselectedRenterId) : undefined) ??
-    renters.find((r) => r.latestLicense?.verificationStatus === 'VERIFIED') ??
+    (preselectedRenterId
+      ? renters.find((r) => r.id === preselectedRenterId)
+      : undefined) ??
+    renters.find((r) => r.latestLicense?.verificationStatus === "VERIFIED") ??
     renters[0];
 
-  const [subView, setSubView] = useState<'list' | 'new'>(initialMode);
-  const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'COMPLETED'>('ALL');
+  const [subView, setSubView] = useState<"list" | "new">(initialMode);
+  const [statusFilter, setStatusFilter] = useState<
+    "ALL" | "ACTIVE" | "COMPLETED"
+  >("ALL");
 
   // New Rental form state
-  const [selectedRenterId, setSelectedRenterId] = useState(defaultRenter?.id ?? '');
+  const [selectedRenterId, setSelectedRenterId] = useState(
+    defaultRenter?.id ?? "",
+  );
   const [selectedVehicleId, setSelectedVehicleId] = useState(
     preselectedVehicleId ?? pickCompatibleVehicleId(defaultRenter, vehicles),
   );
   const [days, setDays] = useState(2);
-  const [paymentMethod, setPaymentMethod] = useState<'CASH' | 'QRIS' | 'TRANSFER'>('QRIS');
-  const [conditionNotes, setConditionNotes] = useState('');
-  const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
+  const [paymentMethod, setPaymentMethod] = useState<
+    "CASH" | "QRIS" | "TRANSFER"
+  >("QRIS");
+  const [conditionNotes, setConditionNotes] = useState("");
+  const [idempotencyKey, setIdempotencyKey] = useState(() =>
+    crypto.randomUUID(),
+  );
 
   const [quote, setQuote] = useState<QuoteResponse | null>(null);
   const [quoteProblem, setQuoteProblem] = useState<ProblemDetails | null>(null);
   const [quoteLoading, setQuoteLoading] = useState(false);
   const [submitBusy, setSubmitBusy] = useState(false);
-  const [createdReceipt, setCreatedReceipt] = useState<EnrichedRental | null>(null);
+  const [createdReceipt, setCreatedReceipt] = useState<EnrichedRental | null>(
+    null,
+  );
 
   // Return modal state
-  const [returnPreview, setReturnPreview] = useState<ReturnPreviewResponse | null>(null);
-  const [returnOdometer, setReturnOdometer] = useState<number | ''>('');
-  const [returnPayMethod, setReturnPayMethod] = useState<'CASH' | 'QRIS' | 'TRANSFER'>('CASH');
-  const [returnNotes, setReturnNotes] = useState('');
+  const [returnPreview, setReturnPreview] =
+    useState<ReturnPreviewResponse | null>(null);
+  const [returnOdometer, setReturnOdometer] = useState<number | "">("");
+  const [returnPayMethod, setReturnPayMethod] = useState<
+    "CASH" | "QRIS" | "TRANSFER"
+  >("CASH");
+  const [returnNotes, setReturnNotes] = useState("");
   const [returnOffsetHours, setReturnOffsetHours] = useState<number>(0);
   const [returnBusy, setReturnBusy] = useState(false);
-  const [returnProblem, setReturnProblem] = useState<ProblemDetails | null>(null);
-  const [completedReceipt, setCompletedReceipt] = useState<EnrichedRental | null>(null);
+  const [returnProblem, setReturnProblem] = useState<ProblemDetails | null>(
+    null,
+  );
+  const [completedReceipt, setCompletedReceipt] =
+    useState<EnrichedRental | null>(null);
 
   useEffect(() => {
     setSubView(initialMode);
-    if (initialMode === 'new' && !preselectedVehicleId) {
+    if (initialMode === "new" && !preselectedVehicleId) {
       const targetRenter =
-        renters.find((r) => r.id === (preselectedRenterId ?? selectedRenterId)) ?? defaultRenter;
+        renters.find(
+          (r) => r.id === (preselectedRenterId ?? selectedRenterId),
+        ) ?? defaultRenter;
       if (targetRenter) {
         const currentVehicle = vehicles.find((v) => v.id === selectedVehicleId);
         const licenseClass =
-          targetRenter.latestLicense?.verificationStatus === 'VERIFIED'
+          targetRenter.latestLicense?.verificationStatus === "VERIFIED"
             ? targetRenter.latestLicense.licenseClass
             : undefined;
         const alreadyCompatible =
           currentVehicle &&
-          currentVehicle.status === 'AVAILABLE' &&
+          currentVehicle.status === "AVAILABLE" &&
           licenseClass &&
           REQUIRED_CLASSES[currentVehicle.categoryCode].includes(licenseClass);
         if (!alreadyCompatible) {
@@ -142,7 +169,7 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
   useEffect(() => {
     if (preselectedVehicleId) {
       setSelectedVehicleId(preselectedVehicleId);
-      setSubView('new');
+      setSubView("new");
       onClearPreselects();
     }
   }, [preselectedVehicleId]);
@@ -154,20 +181,30 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
       if (!preselectedVehicleId) {
         setSelectedVehicleId(pickCompatibleVehicleId(targetRenter, vehicles));
       }
-      setSubView('new');
+      setSubView("new");
       onClearPreselects();
     }
   }, [preselectedRenterId]);
 
   // Live server quote calculation whenever renter/vehicle/days change in 'new' view
   useEffect(() => {
-    if (subView !== 'new' || !selectedRenterId || !selectedVehicleId || !isOnline) return;
+    if (
+      subView !== "new" ||
+      !selectedRenterId ||
+      !selectedVehicleId ||
+      !isOnline
+    )
+      return;
     let active = true;
     setQuoteLoading(true);
     setQuoteProblem(null);
 
     api
-      .quoteRental({ renterId: selectedRenterId, vehicleId: selectedVehicleId, days })
+      .quoteRental({
+        renterId: selectedRenterId,
+        vehicleId: selectedVehicleId,
+        days,
+      })
       .then((res) => {
         if (!active) return;
         setQuote(res);
@@ -180,10 +217,10 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
           setQuoteProblem(err.problem);
         } else {
           setQuoteProblem({
-            type: 'error',
-            title: 'NETWORK_ERROR',
+            type: "error",
+            title: "NETWORK_ERROR",
             status: 500,
-            detail: 'Gagal menghitung pratinjau biaya dari server.',
+            detail: "Gagal menghitung pratinjau biaya dari server.",
           });
         }
       })
@@ -228,19 +265,22 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
   }, [returnModalRental, returnOffsetHours]);
 
   const selectedRenter = renters.find((r) => r.id === selectedRenterId) ?? null;
-  const selectedVehicle = vehicles.find((v) => v.id === selectedVehicleId) ?? null;
+  const selectedVehicle =
+    vehicles.find((v) => v.id === selectedVehicleId) ?? null;
 
   const alternativeVehicles = useMemo(() => {
     if (!selectedVehicle) return [];
     return vehicles.filter(
-      (v) => v.status === 'AVAILABLE' && v.categoryCode === selectedVehicle.categoryCode,
+      (v) =>
+        v.status === "AVAILABLE" &&
+        v.categoryCode === selectedVehicle.categoryCode,
     );
   }, [vehicles, selectedVehicle]);
 
   const filteredRentals = useMemo(() => {
     const q = globalQuery.trim().toLowerCase();
     return rentals.filter((r) => {
-      if (statusFilter !== 'ALL' && r.status !== statusFilter) return false;
+      if (statusFilter !== "ALL" && r.status !== statusFilter) return false;
       if (
         q &&
         !r.rentalCode.toLowerCase().includes(q) &&
@@ -272,17 +312,17 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
       );
       setIdempotencyKey(crypto.randomUUID());
       setCreatedReceipt(created);
-      setConditionNotes('');
+      setConditionNotes("");
       await onRefresh();
     } catch (err) {
       if (err instanceof ApiProblemError) {
         setQuoteProblem(err.problem);
       } else {
         setQuoteProblem({
-          type: 'error',
-          title: 'INTERNAL_ERROR',
+          type: "error",
+          title: "INTERNAL_ERROR",
           status: 500,
-          detail: 'Gagal membuat transaksi penyewaan.',
+          detail: "Gagal membuat transaksi penyewaan.",
         });
       }
     } finally {
@@ -301,7 +341,7 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
           ? new Date(Date.now() + returnOffsetHours * 3_600_000).toISOString()
           : undefined;
       const done = await api.returnRental(returnModalRental.id, {
-        odometerKm: returnOdometer === '' ? undefined : Number(returnOdometer),
+        odometerKm: returnOdometer === "" ? undefined : Number(returnOdometer),
         returnedAt: simulatedAt,
         paymentMethod: returnPayMethod,
         conditionNotes: returnNotes || undefined,
@@ -322,14 +362,19 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
     <div className="space-y-5">
       {/* Top Sub-Navigation */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="inline-flex items-center p-1 bg-slate-200/70 rounded-lg self-start" role="tablist">
+        <div
+          className="inline-flex items-center p-1 bg-slate-200/70 rounded-lg self-start"
+          role="tablist"
+        >
           <button
             type="button"
             role="tab"
-            aria-selected={subView === 'list'}
-            onClick={() => setSubView('list')}
+            aria-selected={subView === "list"}
+            onClick={() => setSubView("list")}
             className={`min-h-[38px] px-4 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
-              subView === 'list' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+              subView === "list"
+                ? "bg-white text-slate-900 shadow-xs"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
             Daftar Transaksi ({rentals.length})
@@ -338,10 +383,12 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
             <button
               type="button"
               role="tab"
-              aria-selected={subView === 'new'}
-              onClick={() => setSubView('new')}
+              aria-selected={subView === "new"}
+              onClick={() => setSubView("new")}
               className={`min-h-[38px] px-4 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
-                subView === 'new' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                subView === "new"
+                  ? "bg-white text-slate-900 shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               Form Sewa Baru
@@ -349,13 +396,17 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
           )}
         </div>
 
-        {subView === 'list' && (
-          <div className="inline-flex items-center p-1 bg-slate-200/70 rounded-lg self-start" role="group" aria-label="Filter status transaksi">
+        {subView === "list" && (
+          <div
+            className="inline-flex items-center p-1 bg-slate-200/70 rounded-lg self-start"
+            role="group"
+            aria-label="Filter status transaksi"
+          >
             {(
               [
-                { key: 'ALL', label: 'Semua' },
-                { key: 'ACTIVE', label: 'Berjalan' },
-                { key: 'COMPLETED', label: 'Selesai' },
+                { key: "ALL", label: "Semua" },
+                { key: "ACTIVE", label: "Berjalan" },
+                { key: "COMPLETED", label: "Selesai" },
               ] as const
             ).map((s) => (
               <button
@@ -363,7 +414,9 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
                 type="button"
                 onClick={() => setStatusFilter(s.key)}
                 className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                  statusFilter === s.key ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                  statusFilter === s.key
+                    ? "bg-white text-slate-900 shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 {s.label}
@@ -374,18 +427,21 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
       </div>
 
       {/* Subview 1: Transactions List */}
-      {subView === 'list' && (
+      {subView === "list" && (
         <div className="bg-white border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100">
           {filteredRentals.length === 0 ? (
             <div className="p-10 text-center space-y-2">
-              <p className="text-sm font-semibold text-slate-800">Belum ada transaksi ditemukan</p>
+              <p className="text-sm font-semibold text-slate-800">
+                Belum ada transaksi ditemukan
+              </p>
               <p className="text-xs text-slate-500">
                 Ubah filter atau buat penyewaan baru dari tab Form Sewa Baru.
               </p>
             </div>
           ) : (
             filteredRentals.map((r) => {
-              const isOverdue = r.status === 'ACTIVE' && Date.parse(r.dueAt) < nowMs;
+              const isOverdue =
+                r.status === "ACTIVE" && Date.parse(r.dueAt) < nowMs;
               return (
                 <div
                   key={r.id}
@@ -403,7 +459,9 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
                         <span className="font-mono-num text-xs font-bold text-slate-900">
                           {r.rentalCode}
                         </span>
-                        <span className="text-slate-300" aria-hidden="true">·</span>
+                        <span className="text-slate-300" aria-hidden="true">
+                          ·
+                        </span>
                         <span className="text-sm font-semibold text-slate-900">
                           {r.vehicle?.brand} {r.vehicle?.model}
                         </span>
@@ -415,11 +473,15 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600">
                         <span>{r.renter?.fullName}</span>
                         <span aria-hidden="true">·</span>
-                        <span className="font-mono-num">{r.daysPlanned} hari</span>
+                        <span className="font-mono-num">
+                          {r.daysPlanned} hari
+                        </span>
                         {r.isMemberSnapshot && (
                           <>
                             <span aria-hidden="true">·</span>
-                            <span className="text-teal-700 font-semibold">Diskon Member 10%</span>
+                            <span className="text-sky-700 font-semibold">
+                              Diskon Member 10%
+                            </span>
                           </>
                         )}
                       </div>
@@ -427,31 +489,40 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
                         <span>Jatuh tempo: {formatDateTimeWIB(r.dueAt)}</span>
                         {r.returnedAt && (
-                          <span>Kembali: {formatDateTimeWIB(r.returnedAt)}</span>
+                          <span>
+                            Kembali: {formatDateTimeWIB(r.returnedAt)}
+                          </span>
                         )}
                       </div>
 
                       <div className="pt-0.5">
-                        <RentalStatusLabel status={r.status} isOverdue={isOverdue} />
+                        <RentalStatusLabel
+                          status={r.status}
+                          isOverdue={isOverdue}
+                        />
                       </div>
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between lg:justify-end gap-4 shrink-0 border-t lg:border-t-0 pt-3 lg:pt-0 border-slate-100">
                     <div className="text-left lg:text-right font-mono-num">
-                      <p className="text-sm font-bold text-slate-900">{formatRupiah(r.totalAmount)}</p>
+                      <p className="text-sm font-bold text-slate-900">
+                        {formatRupiah(r.totalAmount)}
+                      </p>
                       <p className="text-[11px] text-slate-500">
                         Sewa {formatRupiah(r.rentalTotal)}
-                        {r.fineAmount > 0 ? ` + Denda ${formatRupiah(r.fineAmount)}` : ''}
+                        {r.fineAmount > 0
+                          ? ` + Denda ${formatRupiah(r.fineAmount)}`
+                          : ""}
                       </p>
                     </div>
 
-                    {canTransact && r.status === 'ACTIVE' && (
+                    {canTransact && r.status === "ACTIVE" && (
                       <button
                         type="button"
                         disabled={!isOnline}
                         onClick={() => onOpenReturnModal(r)}
-                        className="min-h-[42px] px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-40 whitespace-nowrap"
+                        className="min-h-[42px] px-4 py-2 rounded-lg bg-sky-600 text-white text-xs font-semibold hover:bg-sky-600 disabled:opacity-40 whitespace-nowrap"
                       >
                         Kembalikan
                       </button>
@@ -465,7 +536,7 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
       )}
 
       {/* Subview 2: New Rental Form + Server Quote Preview */}
-      {subView === 'new' && canTransact && (
+      {subView === "new" && canTransact && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <form
             onSubmit={handleSubmitRental}
@@ -476,20 +547,24 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
                 Form Penyewaan Baru
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Validasi SIM, status armada, dan perhitungan tarif dijalankan otomatis di aplikasi.
+                Validasi SIM, status armada, dan perhitungan tarif dijalankan
+                otomatis di aplikasi.
               </p>
             </div>
 
             {/* Renter Selector */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label htmlFor="rent-renter" className="text-xs font-semibold text-slate-700">
+                <label
+                  htmlFor="rent-renter"
+                  className="text-xs font-semibold text-slate-700"
+                >
                   1. Pilih Penyewa Terdaftar
                 </label>
                 <button
                   type="button"
                   onClick={() => onJumpToRegisterRenter()}
-                  className="text-xs font-semibold text-teal-700 hover:text-teal-800 inline-flex items-center gap-1"
+                  className="text-xs font-semibold text-sky-700 hover:text-sky-800 inline-flex items-center gap-1"
                 >
                   <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Penyewa Baru</span>
@@ -499,12 +574,12 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
                 id="rent-renter"
                 value={selectedRenterId}
                 onChange={(e) => setSelectedRenterId(e.target.value)}
-                className="w-full h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:border-teal-700"
+                className="w-full h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:border-sky-700"
               >
                 {renters.map((r) => (
                   <option key={r.id} value={r.id}>
-                    {r.renterCode} · {r.fullName} ({r.nik}) —{' '}
-                    {r.renterType === 'MEMBER' ? 'Member 10%' : 'Reguler'}
+                    {r.renterCode} · {r.fullName} ({r.nik}) —{" "}
+                    {r.renterType === "MEMBER" ? "Member 10%" : "Reguler"}
                   </option>
                 ))}
               </select>
@@ -513,19 +588,23 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs">
                   {selectedRenter.latestLicense ? (
                     <div className="flex flex-wrap items-center gap-2">
-                      <LicenseStatusLabel status={selectedRenter.latestLicense.verificationStatus} />
+                      <LicenseStatusLabel
+                        status={selectedRenter.latestLicense.verificationStatus}
+                      />
                       <span className="font-mono-num text-slate-600">
-                        Gol. {selectedRenter.latestLicense.licenseClass} · Exp{' '}
+                        Gol. {selectedRenter.latestLicense.licenseClass} · Exp{" "}
                         {selectedRenter.latestLicense.expiryDate}
                       </span>
                     </div>
                   ) : (
-                    <span className="text-amber-700 font-medium">Penyewa belum mengunggah SIM</span>
+                    <span className="text-amber-700 font-medium">
+                      Penyewa belum mengunggah SIM
+                    </span>
                   )}
                   <button
                     type="button"
                     onClick={() => onJumpToVerifyRenter(selectedRenter.id)}
-                    className="font-semibold text-teal-700 hover:underline"
+                    className="font-semibold text-sky-700 hover:underline"
                   >
                     Kelola SIM
                   </button>
@@ -535,19 +614,22 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
 
             {/* Vehicle Selector */}
             <div className="space-y-2">
-              <label htmlFor="rent-vehicle" className="block text-xs font-semibold text-slate-700">
+              <label
+                htmlFor="rent-vehicle"
+                className="block text-xs font-semibold text-slate-700"
+              >
                 2. Pilih Kendaraan
               </label>
               <select
                 id="rent-vehicle"
                 value={selectedVehicleId}
                 onChange={(e) => setSelectedVehicleId(e.target.value)}
-                className="w-full h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:border-teal-700"
+                className="w-full h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:border-sky-700"
               >
                 {vehicles.map((v) => (
                   <option key={v.id} value={v.id}>
-                    [{v.status}] {v.plateNumber} — {v.brand} {v.model} ({v.categoryName}) ·{' '}
-                    {formatRupiah(v.dailyRate)}/hari
+                    [{v.status}] {v.plateNumber} — {v.brand} {v.model} (
+                    {v.categoryName}) · {formatRupiah(v.dailyRate)}/hari
                   </option>
                 ))}
               </select>
@@ -556,7 +638,10 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
             {/* Duration & Payment Method */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="rent-days" className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label
+                  htmlFor="rent-days"
+                  className="block text-xs font-semibold text-slate-700 mb-1.5"
+                >
                   3. Durasi Sewa (Hari)
                 </label>
                 <input
@@ -566,19 +651,28 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
                   max={90}
                   required
                   value={days}
-                  onChange={(e) => setDays(Math.max(1, Number(e.target.value) || 1))}
-                  className="w-full h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm font-mono-num focus:outline-none focus:border-teal-700"
+                  onChange={(e) =>
+                    setDays(Math.max(1, Number(e.target.value) || 1))
+                  }
+                  className="w-full h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm font-mono-num focus:outline-none focus:border-sky-700"
                 />
               </div>
 
               <div>
-                <label htmlFor="rent-pay" className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label
+                  htmlFor="rent-pay"
+                  className="block text-xs font-semibold text-slate-700 mb-1.5"
+                >
                   4. Metode Pembayaran Sewa
                 </label>
                 <select
                   id="rent-pay"
                   value={paymentMethod}
-                  onChange={(e) => setPaymentMethod(e.target.value as 'CASH' | 'QRIS' | 'TRANSFER')}
+                  onChange={(e) =>
+                    setPaymentMethod(
+                      e.target.value as "CASH" | "QRIS" | "TRANSFER",
+                    )
+                  }
                   className="w-full h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm"
                 >
                   <option value="QRIS">QRIS</option>
@@ -589,7 +683,10 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
             </div>
 
             <div>
-              <label htmlFor="rent-cond" className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label
+                htmlFor="rent-cond"
+                className="block text-xs font-semibold text-slate-700 mb-1.5"
+              >
                 Catatan Kondisi Awal (Opsional)
               </label>
               <input
@@ -605,13 +702,13 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
             <button
               type="submit"
               disabled={!isOnline || submitBusy || !quote}
-              className="w-full min-h-[48px] rounded-xl bg-teal-700 text-white text-sm font-semibold hover:bg-teal-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="w-full min-h-[48px] rounded-xl bg-sky-600 text-white text-sm font-semibold hover:bg-sky-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               {!isOnline
-                ? 'Offline — Transaksi Sewa Dinonaktifkan'
+                ? "Offline — Transaksi Sewa Dinonaktifkan"
                 : submitBusy
-                  ? 'Memproses Kunci Armada...'
-                  : 'Konfirmasi & Buat Penyewaan'}
+                  ? "Memproses Kunci Armada..."
+                  : "Konfirmasi & Buat Penyewaan"}
             </button>
           </form>
 
@@ -623,17 +720,22 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
                 className="bg-rose-50 border border-rose-200 rounded-xl p-5 space-y-3"
               >
                 <div className="flex items-start gap-2.5">
-                  <ShieldAlert className="w-5 h-5 text-rose-700 shrink-0 mt-0.5" aria-hidden="true" />
+                  <ShieldAlert
+                    className="w-5 h-5 text-rose-700 shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
                   <div className="space-y-1">
                     <p className="text-xs font-mono-num font-bold text-rose-800">
                       {quoteProblem.title} (HTTP {quoteProblem.status})
                     </p>
-                    <p className="text-sm font-medium text-rose-900">{quoteProblem.detail}</p>
+                    <p className="text-sm font-medium text-rose-900">
+                      {quoteProblem.detail}
+                    </p>
                   </div>
                 </div>
 
                 {/* Actionable recovery per Blueprint §10 */}
-                {quoteProblem.title === 'INVALID_LICENSE' && selectedRenter && (
+                {quoteProblem.title === "INVALID_LICENSE" && selectedRenter && (
                   <button
                     type="button"
                     onClick={() => onJumpToVerifyRenter(selectedRenter.id)}
@@ -643,7 +745,7 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
                   </button>
                 )}
 
-                {quoteProblem.title === 'RENTER_NOT_FOUND' && (
+                {quoteProblem.title === "RENTER_NOT_FOUND" && (
                   <button
                     type="button"
                     onClick={() => onJumpToRegisterRenter()}
@@ -653,25 +755,26 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
                   </button>
                 )}
 
-                {quoteProblem.title === 'VEHICLE_ALREADY_RENTED' && alternativeVehicles.length > 0 && (
-                  <div className="space-y-2 pt-2 border-t border-rose-200">
-                    <p className="text-xs font-semibold text-rose-900">
-                      Alternatif unit serupa yang tersedia:
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {alternativeVehicles.slice(0, 3).map((alt) => (
-                        <button
-                          key={alt.id}
-                          type="button"
-                          onClick={() => setSelectedVehicleId(alt.id)}
-                          className="min-h-[36px] px-3 py-1.5 rounded-lg bg-white border border-rose-300 text-xs font-semibold text-slate-900 hover:bg-slate-50"
-                        >
-                          {alt.plateNumber} · {alt.brand} {alt.model}
-                        </button>
-                      ))}
+                {quoteProblem.title === "VEHICLE_ALREADY_RENTED" &&
+                  alternativeVehicles.length > 0 && (
+                    <div className="space-y-2 pt-2 border-t border-rose-200">
+                      <p className="text-xs font-semibold text-rose-900">
+                        Alternatif unit serupa yang tersedia:
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {alternativeVehicles.slice(0, 3).map((alt) => (
+                          <button
+                            key={alt.id}
+                            type="button"
+                            onClick={() => setSelectedVehicleId(alt.id)}
+                            className="min-h-[36px] px-3 py-1.5 rounded-lg bg-white border border-rose-300 text-xs font-semibold text-slate-900 hover:bg-slate-50"
+                          >
+                            {alt.plateNumber} · {alt.brand} {alt.model}
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
               </div>
             )}
 
@@ -680,16 +783,22 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
                 <h3 className="font-display text-base font-bold text-slate-900">
                   Pratinjau Biaya Sewa
                 </h3>
-                <span className="text-xs font-mono-num text-slate-500">Hitung Otomatis</span>
+                <span className="text-xs font-mono-num text-slate-500">
+                  Hitung Otomatis
+                </span>
               </div>
 
               {quoteLoading ? (
-                <p className="text-xs text-slate-500 py-4">Menghitung rincian biaya...</p>
+                <p className="text-xs text-slate-500 py-4">
+                  Menghitung rincian biaya...
+                </p>
               ) : quote ? (
                 <div className="space-y-3 text-sm">
                   <div className="flex justify-between text-slate-600">
                     <span>Tarif Harian ({quote.plateNumber})</span>
-                    <span className="font-mono-num">{formatRupiah(quote.dailyRate)}</span>
+                    <span className="font-mono-num">
+                      {formatRupiah(quote.dailyRate)}
+                    </span>
                   </div>
                   <div className="flex justify-between text-slate-600">
                     <span>Durasi Sewa</span>
@@ -697,17 +806,23 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
                   </div>
                   <div className="flex justify-between text-slate-600">
                     <span>Subtotal</span>
-                    <span className="font-mono-num">{formatRupiah(quote.subtotal)}</span>
+                    <span className="font-mono-num">
+                      {formatRupiah(quote.subtotal)}
+                    </span>
                   </div>
-                  <div className="flex justify-between text-teal-700 font-medium">
+                  <div className="flex justify-between text-sky-700 font-medium">
                     <span>Diskon Member (10%)</span>
                     <span className="font-mono-num">
-                      {quote.discountAmount > 0 ? `-${formatRupiah(quote.discountAmount)}` : 'Rp 0'}
+                      {quote.discountAmount > 0
+                        ? `-${formatRupiah(quote.discountAmount)}`
+                        : "Rp 0"}
                     </span>
                   </div>
 
                   <div className="pt-3 border-t border-slate-200 flex items-baseline justify-between">
-                    <span className="font-semibold text-slate-900">Total Biaya Sewa</span>
+                    <span className="font-semibold text-slate-900">
+                      Total Biaya Sewa
+                    </span>
                     <span className="font-display text-xl font-bold font-mono-num text-slate-900">
                       {formatRupiah(quote.rentalTotal)}
                     </span>
@@ -715,17 +830,22 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
 
                   <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
                     <p className="flex items-center gap-1.5 font-medium text-slate-800">
-                      <Clock className="w-3.5 h-3.5 text-teal-700" aria-hidden="true" />
+                      <Clock
+                        className="w-3.5 h-3.5 text-sky-700"
+                        aria-hidden="true"
+                      />
                       <span>Jatuh Tempo: {formatDateTimeWIB(quote.dueAt)}</span>
                     </p>
                     <p className="font-mono-num">
-                      Snapshot Denda: {quote.fineMultiplier}× tarif/hari · Toleransi {quote.graceMinutes} menit
+                      Snapshot Denda: {quote.fineMultiplier}× tarif/hari ·
+                      Toleransi {quote.graceMinutes} menit
                     </p>
                   </div>
                 </div>
               ) : (
                 <p className="text-xs text-slate-500 py-4">
-                  Pilih penyewa dengan SIM terverifikasi dan kendaraan berstatus Tersedia untuk melihat pratinjau biaya.
+                  Pilih penyewa dengan SIM terverifikasi dan kendaraan berstatus
+                  Tersedia untuk melihat pratinjau biaya.
                 </p>
               )}
             </div>
@@ -736,7 +856,7 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
       {/* Rental Created Receipt Modal */}
       {createdReceipt && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-sky-600/50 backdrop-blur-xs flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="receipt-title"
@@ -744,7 +864,10 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
           <div className="bg-white w-full max-w-md rounded-2xl border border-slate-200 p-6 space-y-4">
             <div className="flex items-center gap-2.5 text-emerald-700">
               <FileCheck2 className="w-6 h-6" aria-hidden="true" />
-              <h2 id="receipt-title" className="font-display text-lg font-bold text-slate-900">
+              <h2
+                id="receipt-title"
+                className="font-display text-lg font-bold text-slate-900"
+              >
                 Bukti Penyewaan Berhasil Dibuat
               </h2>
             </div>
@@ -752,25 +875,34 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
               <div className="flex justify-between">
                 <span className="text-slate-500">Kode Sewa</span>
-                <span className="font-mono-num font-bold text-slate-900">{createdReceipt.rentalCode}</span>
+                <span className="font-mono-num font-bold text-slate-900">
+                  {createdReceipt.rentalCode}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Kendaraan</span>
                 <span className="font-semibold text-slate-900">
-                  {createdReceipt.vehicle?.plateNumber} ({createdReceipt.vehicle?.brand})
+                  {createdReceipt.vehicle?.plateNumber} (
+                  {createdReceipt.vehicle?.brand})
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Penyewa</span>
-                <span className="font-semibold text-slate-900">{createdReceipt.renter?.fullName}</span>
+                <span className="font-semibold text-slate-900">
+                  {createdReceipt.renter?.fullName}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Jatuh Tempo</span>
-                <span className="font-mono-num text-slate-900">{formatDateTimeWIB(createdReceipt.dueAt)}</span>
+                <span className="font-mono-num text-slate-900">
+                  {formatDateTimeWIB(createdReceipt.dueAt)}
+                </span>
               </div>
               <div className="pt-2 border-t border-slate-200 flex justify-between text-sm font-bold text-slate-900">
                 <span>Total Dibayar</span>
-                <span className="font-mono-num">{formatRupiah(createdReceipt.rentalTotal)}</span>
+                <span className="font-mono-num">
+                  {formatRupiah(createdReceipt.rentalTotal)}
+                </span>
               </div>
             </div>
 
@@ -787,9 +919,9 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
                 type="button"
                 onClick={() => {
                   setCreatedReceipt(null);
-                  setSubView('list');
+                  setSubView("list");
                 }}
-                className="flex-1 min-h-[42px] rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800"
+                className="flex-1 min-h-[42px] rounded-lg bg-sky-600 text-white text-xs font-semibold hover:bg-sky-600"
               >
                 Selesai
               </button>
@@ -801,7 +933,7 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
       {/* Return Preview & Confirmation Modal */}
       {returnModalRental && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+          className="fixed inset-0 z-50 bg-sky-600/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="return-modal-title"
@@ -809,8 +941,13 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
           <div className="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl border border-slate-200 max-h-[92vh] overflow-y-auto p-6 space-y-5">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="font-mono-num text-xs text-slate-500">{returnModalRental.rentalCode}</p>
-                <h2 id="return-modal-title" className="font-display text-lg font-bold text-slate-900">
+                <p className="font-mono-num text-xs text-slate-500">
+                  {returnModalRental.rentalCode}
+                </p>
+                <h2
+                  id="return-modal-title"
+                  className="font-display text-lg font-bold text-slate-900"
+                >
                   Pengembalian & Hitung Denda
                 </h2>
               </div>
@@ -825,7 +962,10 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
             </div>
 
             {returnProblem && (
-              <div role="alert" className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800">
+              <div
+                role="alert"
+                className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800"
+              >
                 {returnProblem.detail}
               </div>
             )}
@@ -849,10 +989,13 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
                     <span className="text-slate-500">Keterlambatan</span>
                     <span
                       className={`font-mono-num font-semibold ${
-                        returnPreview.lateDays > 0 ? 'text-rose-700' : 'text-emerald-700'
+                        returnPreview.lateDays > 0
+                          ? "text-rose-700"
+                          : "text-emerald-700"
                       }`}
                     >
-                      {formatOverdueDuration(returnPreview.overdueMinutes)} ({returnPreview.lateDays} hari dihitung)
+                      {formatOverdueDuration(returnPreview.overdueMinutes)} (
+                      {returnPreview.lateDays} hari dihitung)
                     </span>
                   </div>
                   <div className="flex justify-between">
@@ -863,7 +1006,8 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500">
-                      Denda ({returnPreview.fineMultiplierSnapshot}× · toleransi {returnPreview.graceMinutesSnapshot} mnt)
+                      Denda ({returnPreview.fineMultiplierSnapshot}× · toleransi{" "}
+                      {returnPreview.graceMinutesSnapshot} mnt)
                     </span>
                     <span className="font-mono-num font-bold text-rose-700">
                       {formatRupiah(returnPreview.fineAmount)}
@@ -871,31 +1015,47 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
                   </div>
                   <div className="pt-2 border-t border-slate-200 flex justify-between text-sm font-bold text-slate-900">
                     <span>Total Akhir</span>
-                    <span className="font-mono-num">{formatRupiah(returnPreview.totalAmount)}</span>
+                    <span className="font-mono-num">
+                      {formatRupiah(returnPreview.totalAmount)}
+                    </span>
                   </div>
                 </div>
 
                 {/* Optional simulation toggle for testing late fine calculation */}
                 <div>
-                  <label htmlFor="ret-sim" className="block text-xs font-medium text-slate-600 mb-1">
+                  <label
+                    htmlFor="ret-sim"
+                    className="block text-xs font-medium text-slate-600 mb-1"
+                  >
                     Waktu Pengembalian
                   </label>
                   <select
                     id="ret-sim"
                     value={returnOffsetHours}
-                    onChange={(e) => setReturnOffsetHours(Number(e.target.value))}
+                    onChange={(e) =>
+                      setReturnOffsetHours(Number(e.target.value))
+                    }
                     className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-xs text-slate-700"
                   >
                     <option value={0}>Waktu Aktual Saat Ini (WIB)</option>
-                    <option value={29}>Simulasi +29 Jam (uji hitung denda keterlambatan)</option>
-                    <option value={52}>Simulasi +52 Jam (uji denda 3 hari)</option>
+                    <option value={29}>
+                      Simulasi +29 Jam (uji hitung denda keterlambatan)
+                    </option>
+                    <option value={52}>
+                      Simulasi +52 Jam (uji denda 3 hari)
+                    </option>
                   </select>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="ret-odo" className="block text-xs font-medium text-slate-700 mb-1">
-                      Odometer Kembali (min {returnPreview.currentOdometerKm.toLocaleString('id-ID')} km)
+                    <label
+                      htmlFor="ret-odo"
+                      className="block text-xs font-medium text-slate-700 mb-1"
+                    >
+                      Odometer Kembali (min{" "}
+                      {returnPreview.currentOdometerKm.toLocaleString("id-ID")}{" "}
+                      km)
                     </label>
                     <input
                       id="ret-odo"
@@ -903,18 +1063,29 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
                       min={returnPreview.currentOdometerKm}
                       required
                       value={returnOdometer}
-                      onChange={(e) => setReturnOdometer(e.target.value === '' ? '' : Number(e.target.value))}
+                      onChange={(e) =>
+                        setReturnOdometer(
+                          e.target.value === "" ? "" : Number(e.target.value),
+                        )
+                      }
                       className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm font-mono-num"
                     />
                   </div>
                   <div>
-                    <label htmlFor="ret-pay" className="block text-xs font-medium text-slate-700 mb-1">
+                    <label
+                      htmlFor="ret-pay"
+                      className="block text-xs font-medium text-slate-700 mb-1"
+                    >
                       Metode Bayar Denda
                     </label>
                     <select
                       id="ret-pay"
                       value={returnPayMethod}
-                      onChange={(e) => setReturnPayMethod(e.target.value as 'CASH' | 'QRIS' | 'TRANSFER')}
+                      onChange={(e) =>
+                        setReturnPayMethod(
+                          e.target.value as "CASH" | "QRIS" | "TRANSFER",
+                        )
+                      }
                       className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm"
                     >
                       <option value="CASH">Tunai (Kasir)</option>
@@ -925,7 +1096,10 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
                 </div>
 
                 <div>
-                  <label htmlFor="ret-notes" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label
+                    htmlFor="ret-notes"
+                    className="block text-xs font-medium text-slate-700 mb-1"
+                  >
                     Catatan Kondisi Saat Kembali
                   </label>
                   <input
@@ -940,17 +1114,25 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
 
                 {returnPreview.fineAmount > 0 && (
                   <p className="flex items-center gap-1.5 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-                    <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>Diskon member tidak berlaku untuk biaya denda keterlambatan.</span>
+                    <AlertTriangle
+                      className="w-4 h-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      Diskon member tidak berlaku untuk biaya denda
+                      keterlambatan.
+                    </span>
                   </p>
                 )}
 
                 <button
                   type="submit"
                   disabled={returnBusy || !isOnline}
-                  className="w-full min-h-[46px] rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 disabled:opacity-40"
+                  className="w-full min-h-[46px] rounded-xl bg-sky-600 text-white text-sm font-semibold hover:bg-sky-600 disabled:opacity-40"
                 >
-                  {returnBusy ? 'Menyelesaikan Pengembalian...' : 'Konfirmasi Pengembalian & Selesaikan'}
+                  {returnBusy
+                    ? "Menyelesaikan Pengembalian..."
+                    : "Konfirmasi Pengembalian & Selesaikan"}
                 </button>
               </form>
             )}
@@ -961,7 +1143,7 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
       {/* Completed Return Receipt Modal */}
       {completedReceipt && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-sky-600/50 backdrop-blur-xs flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="return-done-title"
@@ -969,7 +1151,10 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
           <div className="bg-white w-full max-w-md rounded-2xl border border-slate-200 p-6 space-y-4">
             <div className="flex items-center gap-2.5 text-emerald-700">
               <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
-              <h2 id="return-done-title" className="font-display text-lg font-bold text-slate-900">
+              <h2
+                id="return-done-title"
+                className="font-display text-lg font-bold text-slate-900"
+              >
                 Struk Pengembalian Selesai
               </h2>
             </div>
@@ -977,26 +1162,36 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
               <div className="flex justify-between">
                 <span className="text-slate-500">Kode Sewa</span>
-                <span className="font-mono-num font-bold text-slate-900">{completedReceipt.rentalCode}</span>
+                <span className="font-mono-num font-bold text-slate-900">
+                  {completedReceipt.rentalCode}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Biaya Sewa</span>
-                <span className="font-mono-num">{formatRupiah(completedReceipt.rentalTotal)}</span>
+                <span className="font-mono-num">
+                  {formatRupiah(completedReceipt.rentalTotal)}
+                </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Denda ({completedReceipt.lateDays} hari)</span>
-                <span className="font-mono-num text-rose-700">{formatRupiah(completedReceipt.fineAmount)}</span>
+                <span className="text-slate-500">
+                  Denda ({completedReceipt.lateDays} hari)
+                </span>
+                <span className="font-mono-num text-rose-700">
+                  {formatRupiah(completedReceipt.fineAmount)}
+                </span>
               </div>
               <div className="pt-2 border-t border-slate-200 flex justify-between text-sm font-bold text-slate-900">
                 <span>Total Transaksi</span>
-                <span className="font-mono-num">{formatRupiah(completedReceipt.totalAmount)}</span>
+                <span className="font-mono-num">
+                  {formatRupiah(completedReceipt.totalAmount)}
+                </span>
               </div>
             </div>
 
             <button
               type="button"
               onClick={() => setCompletedReceipt(null)}
-              className="w-full min-h-[42px] rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800"
+              className="w-full min-h-[42px] rounded-lg bg-sky-600 text-white text-xs font-semibold hover:bg-sky-600"
             >
               Tutup Struk
             </button>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   AlertTriangle,
   ArrowRight,
@@ -6,14 +6,18 @@ import {
   CheckCircle2,
   Clock,
   RefreshCw,
-} from 'lucide-react';
-import type { ConditionDraft, StaffUser } from '../domain/types';
-import type { EnrichedRental, EnrichedRenter, EnrichedVehicle } from '../api/client';
-import { formatDateTimeWIB, formatRupiah } from '../utils/format';
-import { compressImageFile } from '../utils/imageCompress';
-import { RentalStatusLabel } from '../components/StatusText';
-import { VehicleIllustration } from '../components/VehicleIcon';
-import type { NavTab } from '../components/AppShell';
+} from "lucide-react";
+import type { ConditionDraft, StaffUser } from "../domain/types";
+import type {
+  EnrichedRental,
+  EnrichedRenter,
+  EnrichedVehicle,
+} from "../api/client";
+import { formatDateTimeWIB, formatRupiah } from "../utils/format";
+import { compressImageFile } from "../utils/imageCompress";
+import { RentalStatusLabel } from "../components/StatusText";
+import { VehicleIllustration } from "../components/VehicleIcon";
+import type { NavTab } from "../components/AppShell";
 
 interface DashboardViewProps {
   user: StaffUser;
@@ -23,7 +27,11 @@ interface DashboardViewProps {
   isOnline: boolean;
   offlineDrafts: ConditionDraft[];
   syncedDrafts: ConditionDraft[];
-  onSaveConditionDraft: (vehicleId: string, notes: string, photoDataUrl: string | null) => Promise<void>;
+  onSaveConditionDraft: (
+    vehicleId: string,
+    notes: string,
+    photoDataUrl: string | null,
+  ) => Promise<void>;
   onSyncDrafts: () => Promise<void>;
   onNavigate: (tab: NavTab) => void;
   onStartRentalForVehicle: (vehicleId: string) => void;
@@ -44,19 +52,26 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onStartRentalForVehicle,
   onOpenReturnModal,
 }) => {
-  const canTransact = user.role === 'ADMIN' || user.role === 'CASHIER';
+  const canTransact = user.role === "ADMIN" || user.role === "CASHIER";
   const nowMs = Date.now();
 
-  const availableVehicles = vehicles.filter((v) => v.status === 'AVAILABLE');
-  const activeRentals = rentals.filter((r) => r.status === 'ACTIVE');
-  const overdueRentals = activeRentals.filter((r) => Date.parse(r.dueAt) < nowMs);
-  const completedRentals = rentals.filter((r) => r.status === 'COMPLETED');
-  const totalRevenue = completedRentals.reduce((acc, r) => acc + r.totalAmount, 0);
-  const pendingLicenses = renters.filter((r) => r.latestLicense?.verificationStatus === 'PENDING');
+  const availableVehicles = vehicles.filter((v) => v.status === "AVAILABLE");
+  const activeRentals = rentals.filter((r) => r.status === "ACTIVE");
+  const overdueRentals = activeRentals.filter(
+    (r) => Date.parse(r.dueAt) < nowMs,
+  );
+  const completedRentals = rentals.filter((r) => r.status === "COMPLETED");
+  const totalRevenue = completedRentals.reduce(
+    (acc, r) => acc + r.totalAmount,
+    0,
+  );
+  const pendingLicenses = renters.filter(
+    (r) => r.latestLicense?.verificationStatus === "PENDING",
+  );
 
   // Condition draft form (works offline via Background Sync queue!)
-  const [draftVehicleId, setDraftVehicleId] = useState(vehicles[0]?.id ?? '');
-  const [draftNotes, setDraftNotes] = useState('');
+  const [draftVehicleId, setDraftVehicleId] = useState(vehicles[0]?.id ?? "");
+  const [draftNotes, setDraftNotes] = useState("");
   const [draftPhoto, setDraftPhoto] = useState<string | null>(null);
   const [savingDraft, setSavingDraft] = useState(false);
   const [draftMsg, setDraftMsg] = useState<string | null>(null);
@@ -75,12 +90,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     setDraftMsg(null);
     try {
       await onSaveConditionDraft(draftVehicleId, draftNotes.trim(), draftPhoto);
-      setDraftNotes('');
+      setDraftNotes("");
       setDraftPhoto(null);
       setDraftMsg(
         isOnline
-          ? 'Catatan kondisi kendaraan berhasil disimpan ke server.'
-          : 'Disimpan ke antrean offline — akan disinkronkan otomatis saat online.',
+          ? "Catatan kondisi kendaraan berhasil disimpan ke server."
+          : "Disimpan ke antrean offline — akan disinkronkan otomatis saat online.",
       );
     } finally {
       setSavingDraft(false);
@@ -90,12 +105,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   return (
     <div className="space-y-6">
       {/* 4-column KPI strip */}
-      <section aria-label="Ringkasan operasional" className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <section
+        aria-label="Ringkasan operasional"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-4"
+      >
         <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
           <p className="text-xs font-medium text-slate-500">Armada Tersedia</p>
           <p className="mt-1.5 font-display text-2xl sm:text-3xl font-bold text-slate-900 font-mono-num">
             {availableVehicles.length}
-            <span className="text-sm font-normal text-slate-400"> / {vehicles.length}</span>
+            <span className="text-sm font-normal text-slate-400">
+              {" "}
+              / {vehicles.length}
+            </span>
           </p>
           <p className="mt-1 text-xs text-slate-500">Siap disewakan hari ini</p>
         </div>
@@ -111,20 +132,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 {overdueRentals.length} melewati jatuh tempo
               </span>
             ) : (
-              'Semua dalam batas waktu'
+              "Semua dalam batas waktu"
             )}
           </p>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
-          <p className="text-xs font-medium text-slate-500">SIM Menunggu Verifikasi</p>
+          <p className="text-xs font-medium text-slate-500">
+            SIM Menunggu Verifikasi
+          </p>
           <p className="mt-1.5 font-display text-2xl sm:text-3xl font-bold text-slate-900 font-mono-num">
             {pendingLicenses.length}
           </p>
           <button
             type="button"
-            onClick={() => onNavigate('renters')}
-            className="mt-1 text-xs font-semibold text-teal-700 hover:text-teal-800 inline-flex items-center gap-1"
+            onClick={() => onNavigate("renters")}
+            className="mt-1 text-xs font-semibold text-sky-700 hover:text-sky-800 inline-flex items-center gap-1"
           >
             <span>Tinjau penyewa</span>
             <ArrowRight className="w-3 h-3" aria-hidden="true" />
@@ -132,7 +155,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
-          <p className="text-xs font-medium text-slate-500">Total Pendapatan Selesai</p>
+          <p className="text-xs font-medium text-slate-500">
+            Total Pendapatan Selesai
+          </p>
           <p className="mt-1.5 font-display text-xl sm:text-2xl font-bold text-slate-900 font-mono-num truncate">
             {formatRupiah(totalRevenue)}
           </p>
@@ -157,8 +182,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
             <button
               type="button"
-              onClick={() => onNavigate('rentals')}
-              className="text-xs font-semibold text-teal-700 hover:text-teal-800 whitespace-nowrap"
+              onClick={() => onNavigate("rentals")}
+              className="text-xs font-semibold text-sky-700 hover:text-sky-800 whitespace-nowrap"
             >
               Lihat semua
             </button>
@@ -166,8 +191,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           {activeRentals.length === 0 ? (
             <div className="p-8 text-center space-y-2">
-              <CheckCircle2 className="w-8 h-8 text-slate-300 mx-auto" aria-hidden="true" />
-              <p className="text-sm font-medium text-slate-700">Tidak ada transaksi aktif</p>
+              <CheckCircle2
+                className="w-8 h-8 text-slate-300 mx-auto"
+                aria-hidden="true"
+              />
+              <p className="text-sm font-medium text-slate-700">
+                Tidak ada transaksi aktif
+              </p>
               <p className="text-xs text-slate-500">
                 Buat transaksi sewa baru melalui tombol Sewa Baru di atas.
               </p>
@@ -191,11 +221,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                           <span className="font-mono-num text-sm font-semibold text-slate-900">
-                            {r.vehicle?.plateNumber ?? '-'}
+                            {r.vehicle?.plateNumber ?? "-"}
                           </span>
-                          <span className="text-slate-300" aria-hidden="true">·</span>
+                          <span className="text-slate-300" aria-hidden="true">
+                            ·
+                          </span>
                           <span className="text-sm font-medium text-slate-800 truncate">
-                            {r.renter?.fullName ?? '-'}
+                            {r.renter?.fullName ?? "-"}
                           </span>
                         </div>
                         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
@@ -203,11 +235,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           <span aria-hidden="true">·</span>
                           <span className="inline-flex items-center gap-1">
                             <Clock className="w-3 h-3" aria-hidden="true" />
-                            <span>Jatuh tempo: {formatDateTimeWIB(r.dueAt)}</span>
+                            <span>
+                              Jatuh tempo: {formatDateTimeWIB(r.dueAt)}
+                            </span>
                           </span>
                         </div>
                         <div className="mt-1.5">
-                          <RentalStatusLabel status={r.status} isOverdue={isOverdue} />
+                          <RentalStatusLabel
+                            status={r.status}
+                            isOverdue={isOverdue}
+                          />
                         </div>
                       </div>
                     </div>
@@ -221,7 +258,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           type="button"
                           disabled={!isOnline}
                           onClick={() => onOpenReturnModal(r)}
-                          className="min-h-[40px] px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-40 whitespace-nowrap"
+                          className="min-h-[40px] px-3.5 py-2 rounded-lg bg-sky-600 text-white text-xs font-semibold hover:bg-sky-600 disabled:opacity-40 whitespace-nowrap"
                         >
                           Proses Kembali
                         </button>
@@ -244,8 +281,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </h2>
               <button
                 type="button"
-                onClick={() => onNavigate('fleet')}
-                className="text-xs font-semibold text-teal-700 hover:text-teal-800 whitespace-nowrap"
+                onClick={() => onNavigate("fleet")}
+                className="text-xs font-semibold text-sky-700 hover:text-sky-800 whitespace-nowrap"
               >
                 Kelola armada
               </button>
@@ -261,7 +298,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       {v.brand} {v.model}
                     </p>
                     <p className="text-xs text-slate-500 font-mono-num mt-0.5">
-                      {v.plateNumber} · {v.categoryName} · {formatRupiah(v.dailyRate)}/hari
+                      {v.plateNumber} · {v.categoryName} ·{" "}
+                      {formatRupiah(v.dailyRate)}/hari
                     </p>
                   </div>
                   {canTransact && (
@@ -288,14 +326,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     Catatan Kondisi Kendaraan
                   </h2>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Tetap dapat dicatat saat offline dan disinkronkan otomatis saat sinyal kembali.
+                    Tetap dapat dicatat saat offline dan disinkronkan otomatis
+                    saat sinyal kembali.
                   </p>
                 </div>
                 {offlineDrafts.length > 0 && isOnline && (
                   <button
                     type="button"
                     onClick={() => void onSyncDrafts()}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-teal-50 text-teal-800 text-xs font-semibold hover:bg-teal-100 whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-sky-50 text-sky-800 text-xs font-semibold hover:bg-sky-100 whitespace-nowrap"
                   >
                     <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Sinkronkan ({offlineDrafts.length})</span>
@@ -305,14 +344,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
               <form onSubmit={handleSubmitDraft} className="space-y-3">
                 <div>
-                  <label htmlFor="draft-vehicle" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label
+                    htmlFor="draft-vehicle"
+                    className="block text-xs font-medium text-slate-700 mb-1"
+                  >
                     Pilih Kendaraan
                   </label>
                   <select
                     id="draft-vehicle"
                     value={draftVehicleId}
                     onChange={(e) => setDraftVehicleId(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:border-teal-700"
+                    className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:border-sky-700"
                   >
                     {vehicles.map((v) => (
                       <option key={v.id} value={v.id}>
@@ -323,7 +365,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </div>
 
                 <div>
-                  <label htmlFor="draft-notes" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label
+                    htmlFor="draft-notes"
+                    className="block text-xs font-medium text-slate-700 mb-1"
+                  >
                     Catatan Inspeksi Lapangan
                   </label>
                   <textarea
@@ -333,14 +378,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     value={draftNotes}
                     onChange={(e) => setDraftNotes(e.target.value)}
                     placeholder="Contoh: Baret halus bumper kanan, tekanan ban normal..."
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:border-teal-700"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:border-sky-700"
                   />
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <label className="inline-flex items-center gap-2 min-h-[40px] px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer">
-                    <Camera className="w-4 h-4 text-teal-700" aria-hidden="true" />
-                    <span>{draftPhoto ? 'Foto terlampir (Ganti)' : 'Ambil Foto Kondisi'}</span>
+                    <Camera
+                      className="w-4 h-4 text-sky-700"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {draftPhoto
+                        ? "Foto terlampir (Ganti)"
+                        : "Ambil Foto Kondisi"}
+                    </span>
                     <input
                       type="file"
                       accept="image/*"
@@ -353,15 +405,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <button
                     type="submit"
                     disabled={savingDraft}
-                    className="min-h-[40px] px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-50"
+                    className="min-h-[40px] px-4 py-2 rounded-lg bg-sky-600 text-white text-xs font-semibold hover:bg-sky-600 disabled:opacity-50"
                   >
-                    {savingDraft ? 'Menyimpan...' : isOnline ? 'Simpan Catatan' : 'Simpan Antrean Offline'}
+                    {savingDraft
+                      ? "Menyimpan..."
+                      : isOnline
+                        ? "Simpan Catatan"
+                        : "Simpan Antrean Offline"}
                   </button>
                 </div>
               </form>
 
               {draftMsg && (
-                <p className="text-xs text-teal-800 bg-teal-50 border border-teal-200 rounded-lg px-3 py-2">
+                <p className="text-xs text-sky-800 bg-sky-50 border border-sky-200 rounded-lg px-3 py-2">
                   {draftMsg}
                 </p>
               )}
@@ -369,9 +425,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               {(offlineDrafts.length > 0 || syncedDrafts.length > 0) && (
                 <div className="pt-3 border-t border-slate-100 space-y-2">
                   {offlineDrafts.map((d) => (
-                    <div key={d.id} className="text-xs flex items-start justify-between gap-2 text-amber-800">
+                    <div
+                      key={d.id}
+                      className="text-xs flex items-start justify-between gap-2 text-amber-800"
+                    >
                       <span>
-                        <strong className="font-mono-num">{d.plateNumber}</strong>: {d.notes}
+                        <strong className="font-mono-num">
+                          {d.plateNumber}
+                        </strong>
+                        : {d.notes}
                       </span>
                       <span className="inline-flex items-center gap-1 shrink-0 font-semibold">
                         <AlertTriangle className="w-3 h-3" aria-hidden="true" />
@@ -380,11 +442,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     </div>
                   ))}
                   {syncedDrafts.slice(0, 2).map((d) => (
-                    <div key={d.id} className="text-xs flex items-start justify-between gap-2 text-slate-600">
+                    <div
+                      key={d.id}
+                      className="text-xs flex items-start justify-between gap-2 text-slate-600"
+                    >
                       <span className="truncate">
-                        <strong className="font-mono-num">{d.plateNumber}</strong>: {d.notes}
+                        <strong className="font-mono-num">
+                          {d.plateNumber}
+                        </strong>
+                        : {d.notes}
                       </span>
-                      <span className="text-emerald-700 font-semibold shrink-0">Tersinkron</span>
+                      <span className="text-emerald-700 font-semibold shrink-0">
+                        Tersinkron
+                      </span>
                     </div>
                   ))}
                 </div>

@@ -1,27 +1,39 @@
-import React, { useEffect, useState } from 'react';
-import { Download } from 'lucide-react';
-import type { CategoryCode } from '../domain/types';
-import { api, type EnrichedRental } from '../api/client';
-import { formatDateOnly, formatRupiah } from '../utils/format';
+import React, { useEffect, useState } from "react";
+import { Download } from "lucide-react";
+import type { CategoryCode } from "../domain/types";
+import { api, type EnrichedRental } from "../api/client";
+import { formatDateOnly, formatRupiah } from "../utils/format";
 
-type PeriodKey = 'all' | 'today' | '7d' | 'month' | 'custom';
+type PeriodKey = "all" | "today" | "7d" | "month" | "custom";
 
 function computeRange(period: PeriodKey, customFrom: string, customTo: string) {
   const now = new Date();
-  const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).toISOString();
-  if (period === 'today') {
-    const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
+  const endOfToday = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + 1,
+  ).toISOString();
+  if (period === "today") {
+    const startToday = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate(),
+    ).toISOString();
     return { from: startToday, to: endOfToday };
   }
-  if (period === '7d') {
+  if (period === "7d") {
     const start7d = new Date(now.getTime() - 7 * 86_400_000).toISOString();
     return { from: start7d, to: endOfToday };
   }
-  if (period === 'month') {
-    const startMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+  if (period === "month") {
+    const startMonth = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      1,
+    ).toISOString();
     return { from: startMonth, to: endOfToday };
   }
-  if (period === 'custom') {
+  if (period === "custom") {
     return {
       from: customFrom ? `${customFrom}T00:00:00.000Z` : undefined,
       to: customTo ? `${customTo}T23:59:59.999Z` : undefined,
@@ -31,9 +43,9 @@ function computeRange(period: PeriodKey, customFrom: string, customTo: string) {
 }
 
 export const ReportsView: React.FC<{ isOnline: boolean }> = ({ isOnline }) => {
-  const [period, setPeriod] = useState<PeriodKey>('all');
-  const [customFrom, setCustomFrom] = useState('');
-  const [customTo, setCustomTo] = useState('');
+  const [period, setPeriod] = useState<PeriodKey>("all");
+  const [customFrom, setCustomFrom] = useState("");
+  const [customTo, setCustomTo] = useState("");
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
 
@@ -120,14 +132,18 @@ export const ReportsView: React.FC<{ isOnline: boolean }> = ({ isOnline }) => {
       {/* Period Filters & CSV Export */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center p-1 bg-slate-200/70 rounded-lg" role="group" aria-label="Filter periode laporan">
+          <div
+            className="inline-flex items-center p-1 bg-slate-200/70 rounded-lg"
+            role="group"
+            aria-label="Filter periode laporan"
+          >
             {(
               [
-                { key: 'all', label: 'Semua' },
-                { key: 'today', label: 'Hari Ini' },
-                { key: '7d', label: '7 Hari' },
-                { key: 'month', label: 'Bulan Ini' },
-                { key: 'custom', label: 'Kustom' },
+                { key: "all", label: "Semua" },
+                { key: "today", label: "Hari Ini" },
+                { key: "7d", label: "7 Hari" },
+                { key: "month", label: "Bulan Ini" },
+                { key: "custom", label: "Kustom" },
               ] as const
             ).map((p) => (
               <button
@@ -135,7 +151,9 @@ export const ReportsView: React.FC<{ isOnline: boolean }> = ({ isOnline }) => {
                 type="button"
                 onClick={() => setPeriod(p.key)}
                 className={`min-h-[36px] px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
-                  period === p.key ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                  period === p.key
+                    ? "bg-white text-slate-900 shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 {p.label}
@@ -143,7 +161,7 @@ export const ReportsView: React.FC<{ isOnline: boolean }> = ({ isOnline }) => {
             ))}
           </div>
 
-          {period === 'custom' && (
+          {period === "custom" && (
             <div className="flex items-center gap-2">
               <input
                 type="date"
@@ -168,10 +186,10 @@ export const ReportsView: React.FC<{ isOnline: boolean }> = ({ isOnline }) => {
           type="button"
           disabled={exporting || !isOnline}
           onClick={() => void handleExportCsv()}
-          className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-40 whitespace-nowrap self-start lg:self-auto"
+          className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-lg bg-sky-600 text-white text-xs font-semibold hover:bg-sky-600 disabled:opacity-40 whitespace-nowrap self-start lg:self-auto"
         >
           <Download className="w-4 h-4" aria-hidden="true" />
-          <span>{exporting ? 'Menyiapkan CSV...' : 'Ekspor CSV'}</span>
+          <span>{exporting ? "Menyiapkan CSV..." : "Ekspor CSV"}</span>
         </button>
       </div>
 
@@ -196,7 +214,9 @@ export const ReportsView: React.FC<{ isOnline: boolean }> = ({ isOnline }) => {
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
-          <p className="text-xs font-medium text-slate-500">Transaksi Selesai</p>
+          <p className="text-xs font-medium text-slate-500">
+            Transaksi Selesai
+          </p>
           <p className="mt-1.5 font-display text-2xl sm:text-3xl font-bold font-mono-num text-slate-900">
             {finesSummary.completedCount}
           </p>
@@ -206,12 +226,12 @@ export const ReportsView: React.FC<{ isOnline: boolean }> = ({ isOnline }) => {
         <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
           <p className="text-xs font-medium text-slate-500">Unit Terpopuler</p>
           <p className="mt-1.5 font-display text-lg font-bold font-mono-num text-slate-900 truncate">
-            {popularVehicles[0]?.plateNumber ?? '-'}
+            {popularVehicles[0]?.plateNumber ?? "-"}
           </p>
           <p className="mt-1 text-xs text-slate-500 truncate">
             {popularVehicles[0]
               ? `${popularVehicles[0].brand} (${popularVehicles[0].timesRented}× disewa)`
-              : 'Belum ada data'}
+              : "Belum ada data"}
           </p>
         </div>
       </section>
@@ -229,13 +249,16 @@ export const ReportsView: React.FC<{ isOnline: boolean }> = ({ isOnline }) => {
                 Pendapatan per Jenis Kendaraan
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Perbandingan pendapatan sewa pokok dan denda keterlambatan (Motor, Mobil, Bus)
+                Perbandingan pendapatan sewa pokok dan denda keterlambatan
+                (Motor, Mobil, Bus)
               </p>
             </div>
 
             <div className="space-y-4">
               {revenueByCategory.map((cat) => {
-                const totalPct = Math.round((cat.totalRevenue / maxCategoryRevenue) * 100);
+                const totalPct = Math.round(
+                  (cat.totalRevenue / maxCategoryRevenue) * 100,
+                );
                 const rentalPct =
                   cat.totalRevenue > 0
                     ? Math.round((cat.rentalRevenue / cat.totalRevenue) * 100)
@@ -244,7 +267,7 @@ export const ReportsView: React.FC<{ isOnline: boolean }> = ({ isOnline }) => {
                   <div key={cat.categoryCode} className="space-y-1.5">
                     <div className="flex items-baseline justify-between gap-2 text-xs">
                       <span className="font-semibold text-slate-900">
-                        {cat.categoryName}{' '}
+                        {cat.categoryName}{" "}
                         <span className="font-normal text-slate-500 font-mono-num">
                           ({cat.transactionCount} transaksi)
                         </span>
@@ -256,12 +279,14 @@ export const ReportsView: React.FC<{ isOnline: boolean }> = ({ isOnline }) => {
 
                     <div className="h-6 w-full bg-slate-100 rounded-md overflow-hidden flex">
                       <div
-                        style={{ width: `${Math.max(cat.totalRevenue > 0 ? 4 : 0, totalPct)}%` }}
+                        style={{
+                          width: `${Math.max(cat.totalRevenue > 0 ? 4 : 0, totalPct)}%`,
+                        }}
                         className="h-full flex overflow-hidden rounded-md transition-all"
                       >
                         <div
                           style={{ width: `${rentalPct}%` }}
-                          className="h-full bg-teal-700"
+                          className="h-full bg-sky-600"
                           title={`Sewa: ${formatRupiah(cat.rentalRevenue)}`}
                         />
                         <div
@@ -283,11 +308,17 @@ export const ReportsView: React.FC<{ isOnline: boolean }> = ({ isOnline }) => {
 
             <div className="flex items-center gap-5 pt-2 border-t border-slate-100 text-xs text-slate-600">
               <span className="inline-flex items-center gap-2">
-                <span className="w-3 h-3 rounded-xs bg-teal-700 inline-block" aria-hidden="true" />
+                <span
+                  className="w-3 h-3 rounded-xs bg-sky-600 inline-block"
+                  aria-hidden="true"
+                />
                 Pendapatan Sewa
               </span>
               <span className="inline-flex items-center gap-2">
-                <span className="w-3 h-3 rounded-xs bg-amber-500 inline-block" aria-hidden="true" />
+                <span
+                  className="w-3 h-3 rounded-xs bg-amber-500 inline-block"
+                  aria-hidden="true"
+                />
                 Denda Keterlambatan
               </span>
             </div>
@@ -314,10 +345,18 @@ export const ReportsView: React.FC<{ isOnline: boolean }> = ({ isOnline }) => {
                   <thead>
                     <tr className="border-b border-slate-200 bg-slate-50 text-slate-500">
                       <th className="py-2.5 px-4 font-semibold">#</th>
-                      <th className="py-2.5 px-4 font-semibold">Plat & Armada</th>
-                      <th className="py-2.5 px-4 font-semibold text-right">Disewa</th>
-                      <th className="py-2.5 px-4 font-semibold text-right">Hari</th>
-                      <th className="py-2.5 px-4 font-semibold text-right">Pendapatan</th>
+                      <th className="py-2.5 px-4 font-semibold">
+                        Plat & Armada
+                      </th>
+                      <th className="py-2.5 px-4 font-semibold text-right">
+                        Disewa
+                      </th>
+                      <th className="py-2.5 px-4 font-semibold text-right">
+                        Hari
+                      </th>
+                      <th className="py-2.5 px-4 font-semibold text-right">
+                        Pendapatan
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -368,8 +407,12 @@ export const ReportsView: React.FC<{ isOnline: boolean }> = ({ isOnline }) => {
                   <th className="py-2.5 px-4 font-semibold">Kode Sewa</th>
                   <th className="py-2.5 px-4 font-semibold">Penyewa & Unit</th>
                   <th className="py-2.5 px-4 font-semibold">Tanggal Kembali</th>
-                  <th className="py-2.5 px-4 font-semibold text-right">Telat</th>
-                  <th className="py-2.5 px-4 font-semibold text-right">Denda</th>
+                  <th className="py-2.5 px-4 font-semibold text-right">
+                    Telat
+                  </th>
+                  <th className="py-2.5 px-4 font-semibold text-right">
+                    Denda
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -379,8 +422,10 @@ export const ReportsView: React.FC<{ isOnline: boolean }> = ({ isOnline }) => {
                       {item.rentalCode}
                     </td>
                     <td className="py-3 px-4 text-slate-700">
-                      {item.renter?.fullName} ·{' '}
-                      <span className="font-mono-num">{item.vehicle?.plateNumber}</span>
+                      {item.renter?.fullName} ·{" "}
+                      <span className="font-mono-num">
+                        {item.vehicle?.plateNumber}
+                      </span>
                     </td>
                     <td className="py-3 px-4 font-mono-num text-slate-500">
                       {formatDateOnly(item.returnedAt)}
