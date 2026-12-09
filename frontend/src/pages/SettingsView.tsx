@@ -160,7 +160,7 @@ export const SettingsView: React.FC<{
       />
 
       {/* Fine Multiplier & Grace Period Config */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-4">
+      <section className="bg-[#F1F5F9] border border-[#DCE4EE] rounded-xl p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-base font-bold text-slate-900">
@@ -204,7 +204,7 @@ export const SettingsView: React.FC<{
       </section>
 
       {/* Snapshot Export & Demo Data Reset */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-4">
+      <section className="bg-[#F1F5F9] border border-[#DCE4EE] rounded-xl p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-base font-bold text-slate-900 flex items-center gap-2">
@@ -253,7 +253,7 @@ export const SettingsView: React.FC<{
       </section>
 
       {/* Audit Logs */}
-      <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <section className="bg-[#F1F5F9] border border-[#DCE4EE] rounded-xl overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-200">
           <h2 className="font-display text-base font-bold text-slate-900">
             Jejak Audit Operasional Terbaru

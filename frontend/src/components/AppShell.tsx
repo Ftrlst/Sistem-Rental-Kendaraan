@@ -105,8 +105,8 @@ export const AppShell: React.FC<AppShellProps> = ({
   return (
     <div className="min-h-screen bg-[#F0F7FF] text-slate-900 flex">
       {/* Desktop Left Sidebar (256px) */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-sky-100 z-30">
-        <div className="h-16 px-6 flex items-center border-b border-sky-100">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-[#F1F5F9] border-r border-[#DCE4EE] z-30">
+        <div className="h-16 px-6 flex items-center border-b border-[#DCE4EE]">
           <button
             type="button"
             onClick={() => onSelectTab("dashboard")}
@@ -150,7 +150,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           })}
         </nav>
 
-        <div className="p-4 border-t border-slate-200 space-y-3">
+        <div className="p-4 border-t border-[#DCE4EE] space-y-3">
           <div className="px-2">
             <p className="text-sm font-semibold text-slate-900 truncate">
               {user.fullName}
@@ -162,7 +162,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           <button
             type="button"
             onClick={onLogout}
-            className="w-full min-h-[42px] flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors whitespace-nowrap"
+            className="w-full min-h-[42px] flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-[#DCE4EE] text-xs font-semibold text-slate-700 hover:bg-[#F1F5F9] transition-colors whitespace-nowrap"
           >
             <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Keluar Sesi</span>
@@ -173,7 +173,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
         {/* Top Bar (Desktop 64px / Mobile 56px) */}
-        <header className="sticky top-0 z-20 h-14 lg:h-16 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 lg:px-8 flex items-center justify-between gap-4 lg:gap-8">
+        <header className="sticky top-0 z-20 h-14 lg:h-16 bg-[#F1F5F9]/95 backdrop-blur-md border-b border-[#DCE4EE] px-4 lg:px-8 flex items-center justify-between gap-4 lg:gap-8">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -200,7 +200,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               onChange={(e) => onGlobalQueryChange(e.target.value)}
               placeholder="Cari plat nomor, NIK, atau kode sewa..."
               aria-label="Pencarian cepat plat, NIK, atau kode sewa"
-              className="w-full h-10 pl-9 pr-3 rounded-lg border border-slate-200 bg-slate-50 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-sky-700"
+              className="w-full h-10 pl-9 pr-3 rounded-lg border border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-sky-700"
             />
           </div>
 
@@ -316,7 +316,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* Mobile Fixed Bottom Navigation Bar (64px <= 15% viewport cap) */}
       <nav
         aria-label="Navigasi bawah ponsel"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 h-16 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-4 pb-safe"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 h-16 bg-[#F1F5F9]/95 backdrop-blur-md border-b border-[#DCE4EE] grid grid-cols-4 pb-safe"
       >
         {mobileNavItems.map((item) => {
           const Icon = item.icon;

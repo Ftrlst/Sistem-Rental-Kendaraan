@@ -109,7 +109,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         aria-label="Ringkasan operasional"
         className="grid grid-cols-2 lg:grid-cols-4 gap-4"
       >
-        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
+        <div className="bg-[#F1F5F9] border border-[#DCE4EE] rounded-xl p-4 sm:p-5">
           <p className="text-xs font-medium text-slate-500">Armada Tersedia</p>
           <p className="mt-1.5 font-display text-2xl sm:text-3xl font-bold text-slate-900 font-mono-num">
             {availableVehicles.length}
@@ -121,7 +121,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <p className="mt-1 text-xs text-slate-500">Siap disewakan hari ini</p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
+        <div className="bg-[#F1F5F9] border border-[#DCE4EE] rounded-xl p-4 sm:p-5">
           <p className="text-xs font-medium text-slate-500">Sewa Aktif</p>
           <p className="mt-1.5 font-display text-2xl sm:text-3xl font-bold text-slate-900 font-mono-num">
             {activeRentals.length}
@@ -137,7 +137,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
+        <div className="bg-[#F1F5F9] border border-[#DCE4EE] rounded-xl p-4 sm:p-5">
           <p className="text-xs font-medium text-slate-500">
             SIM Menunggu Verifikasi
           </p>
@@ -154,7 +154,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </button>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
+        <div className="bg-[#F1F5F9] border border-[#DCE4EE] rounded-xl p-4 sm:p-5">
           <p className="text-xs font-medium text-slate-500">
             Total Pendapatan Selesai
           </p>
@@ -170,7 +170,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Main 2-column split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Active Rentals & Overdue Watchlist */}
-        <section className="lg:col-span-7 bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <section className="lg:col-span-7 bg-[#F1F5F9] border border-[#DCE4EE] rounded-xl overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
             <div>
               <h2 className="font-display text-base font-bold text-slate-900">
@@ -274,7 +274,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         {/* Right Column: Quick Fleet + Offline Condition Draft Logger */}
         <div className="lg:col-span-5 space-y-6">
           {/* Quick Available Vehicles */}
-          <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <section className="bg-[#F1F5F9] border border-[#DCE4EE] rounded-xl overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
               <h2 className="font-display text-base font-bold text-slate-900">
                 Unit Siap Sewa
@@ -319,7 +319,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           {/* Offline-Resilient Condition Inspection Notes (Blueprint §5) */}
           {canTransact && (
-            <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+            <section className="bg-[#F1F5F9] border border-[#DCE4EE] rounded-xl p-5 space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="font-display text-base font-bold text-slate-900">

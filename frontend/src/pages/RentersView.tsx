@@ -307,7 +307,7 @@ export const RentersView: React.FC<RentersViewProps> = ({
 
       {/* Renters List */}
       {filtered.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-3">
+        <div className="bg-[#F1F5F9] border border-[#DCE4EE] rounded-xl p-10 text-center space-y-3">
           <p className="text-sm font-semibold text-slate-800">
             Penyewa tidak ditemukan
           </p>
@@ -328,7 +328,7 @@ export const RentersView: React.FC<RentersViewProps> = ({
           )}
         </div>
       ) : (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100">
+        <div className="bg-[#F1F5F9] border border-[#DCE4EE] rounded-xl overflow-hidden divide-y divide-slate-100">
           {filtered.map((r) => (
             <div
               key={r.id}

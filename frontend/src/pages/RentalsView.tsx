@@ -428,7 +428,7 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
 
       {/* Subview 1: Transactions List */}
       {subView === "list" && (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100">
+        <div className="bg-[#F1F5F9] border border-[#DCE4EE] rounded-xl overflow-hidden divide-y divide-slate-100">
           {filteredRentals.length === 0 ? (
             <div className="p-10 text-center space-y-2">
               <p className="text-sm font-semibold text-slate-800">
@@ -540,7 +540,7 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <form
             onSubmit={handleSubmitRental}
-            className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-5"
+            className="lg:col-span-7 bg-[#F1F5F9] border border-[#DCE4EE] rounded-xl p-5 sm:p-6 space-y-5"
           >
             <div>
               <h2 className="font-display text-lg font-bold text-slate-900">
@@ -778,7 +778,7 @@ export const RentalsView: React.FC<RentalsViewProps> = ({
               </div>
             )}
 
-            <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+            <div className="bg-[#F1F5F9] border border-[#DCE4EE] rounded-xl p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-display text-base font-bold text-slate-900">
                   Pratinjau Biaya Sewa

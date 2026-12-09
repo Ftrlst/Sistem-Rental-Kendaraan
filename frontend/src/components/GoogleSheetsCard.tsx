@@ -322,7 +322,7 @@ export const GoogleSheetsCard: React.FC<GoogleSheetsCardProps> = ({
   };
 
   return (
-    <section className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-5">
+    <section className="bg-[#F1F5F9] border border-[#DCE4EE] rounded-xl p-5 sm:p-6 space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div className="space-y-1">
           <h2 className="font-display text-base font-bold text-slate-900 flex items-center gap-2">

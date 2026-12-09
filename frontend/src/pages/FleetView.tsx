@@ -235,7 +235,7 @@ export const FleetView: React.FC<FleetViewProps> = ({
 
       {/* Fleet Grid */}
       {filtered.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-2">
+        <div className="bg-[#F1F5F9] border border-[#DCE4EE] rounded-xl p-10 text-center space-y-2">
           <p className="text-sm font-semibold text-slate-800">
             Tidak ada armada yang cocok
           </p>
@@ -248,7 +248,7 @@ export const FleetView: React.FC<FleetViewProps> = ({
           {filtered.map((v) => (
             <article
               key={v.id}
-              className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-4 hover:border-slate-300 transition-colors"
+              className="bg-[#F1F5F9] border border-[#DCE4EE] rounded-xl p-5 flex flex-col justify-between gap-4 hover:border-slate-300 transition-colors"
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">

@@ -195,7 +195,7 @@ export const ReportsView: React.FC<{ isOnline: boolean }> = ({ isOnline }) => {
 
       {/* Summary Cards */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
+        <div className="bg-[#F1F5F9] border border-[#DCE4EE] rounded-xl p-4 sm:p-5">
           <p className="text-xs font-medium text-slate-500">Total Pendapatan</p>
           <p className="mt-1.5 font-display text-xl sm:text-2xl font-bold font-mono-num text-slate-900 truncate">
             {formatRupiah(finesSummary.totalRevenue)}
@@ -203,7 +203,7 @@ export const ReportsView: React.FC<{ isOnline: boolean }> = ({ isOnline }) => {
           <p className="mt-1 text-xs text-slate-500">Sewa bersih + denda</p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
+        <div className="bg-[#F1F5F9] border border-[#DCE4EE] rounded-xl p-4 sm:p-5">
           <p className="text-xs font-medium text-slate-500">Total Denda</p>
           <p className="mt-1.5 font-display text-xl sm:text-2xl font-bold font-mono-num text-rose-700 truncate">
             {formatRupiah(finesSummary.totalFines)}
@@ -213,7 +213,7 @@ export const ReportsView: React.FC<{ isOnline: boolean }> = ({ isOnline }) => {
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
+        <div className="bg-[#F1F5F9] border border-[#DCE4EE] rounded-xl p-4 sm:p-5">
           <p className="text-xs font-medium text-slate-500">
             Transaksi Selesai
           </p>
@@ -223,7 +223,7 @@ export const ReportsView: React.FC<{ isOnline: boolean }> = ({ isOnline }) => {
           <p className="mt-1 text-xs text-slate-500">Status COMPLETED</p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
+        <div className="bg-[#F1F5F9] border border-[#DCE4EE] rounded-xl p-4 sm:p-5">
           <p className="text-xs font-medium text-slate-500">Unit Terpopuler</p>
           <p className="mt-1.5 font-display text-lg font-bold font-mono-num text-slate-900 truncate">
             {popularVehicles[0]?.plateNumber ?? "-"}
@@ -237,13 +237,13 @@ export const ReportsView: React.FC<{ isOnline: boolean }> = ({ isOnline }) => {
       </section>
 
       {loading ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-sm text-slate-500">
+        <div className="bg-[#F1F5F9] border border-[#DCE4EE] rounded-xl p-10 text-center text-sm text-slate-500">
           Memuat laporan pendapatan dan popularitas armada...
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Bar Chart: Revenue by Vehicle Category */}
-          <section className="lg:col-span-6 bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-5">
+          <section className="lg:col-span-6 bg-[#F1F5F9] border border-[#DCE4EE] rounded-xl p-5 sm:p-6 space-y-5">
             <div>
               <h2 className="font-display text-base font-bold text-slate-900">
                 Pendapatan per Jenis Kendaraan
@@ -325,7 +325,7 @@ export const ReportsView: React.FC<{ isOnline: boolean }> = ({ isOnline }) => {
           </section>
 
           {/* Popular Vehicles Leaderboard */}
-          <section className="lg:col-span-6 bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <section className="lg:col-span-6 bg-[#F1F5F9] border border-[#DCE4EE] rounded-xl overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-200">
               <h2 className="font-display text-base font-bold text-slate-900">
                 Kendaraan Terpopuler (10 Teratas)
@@ -394,7 +394,7 @@ export const ReportsView: React.FC<{ isOnline: boolean }> = ({ isOnline }) => {
 
       {/* Late Fines Detail Table */}
       {finesSummary.items.length > 0 && (
-        <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <section className="bg-[#F1F5F9] border border-[#DCE4EE] rounded-xl overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-200">
             <h2 className="font-display text-base font-bold text-slate-900">
               Rincian Transaksi Terkena Denda

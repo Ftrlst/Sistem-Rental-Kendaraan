@@ -82,7 +82,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onSuccess }) => {
 
         {/* Right Login Form */}
         <div className="lg:col-span-6 flex items-center">
-          <div className="w-full bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-6">
+          <div className="w-full bg-[#F1F5F9] border border-[#DCE4EE] rounded-2xl p-6 sm:p-8 space-y-6">
             <div>
               <h2 className="font-display text-xl font-bold text-slate-900">
                 Masuk Staf Operasional
