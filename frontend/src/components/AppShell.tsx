@@ -105,8 +105,8 @@ export const AppShell: React.FC<AppShellProps> = ({
   return (
     <div className="min-h-screen bg-[#F0F7FF] text-slate-900 flex">
       {/* Desktop Left Sidebar (256px) */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-slate-200 z-30">
-        <div className="h-16 px-6 flex items-center border-b border-slate-200">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-sky-100 z-30">
+        <div className="h-16 px-6 flex items-center border-b border-sky-100">
           <button
             type="button"
             onClick={() => onSelectTab("dashboard")}
